@@ -30,9 +30,7 @@ import {
     LogOutIcon,
     LotaMark,
     MailIcon,
-    SearchIcon,
     ShieldIcon,
-    StatsIcon,
     TrashIcon,
 } from '../../lib/icons';
 import { useTheme } from '../../lib/theme';
@@ -253,27 +251,13 @@ export default function ProfileScreen() {
 
         <Surface style={s.card}>
           <View style={[s.panelAccent, { backgroundColor: c.brand }]} />
-          <Text style={s.cardLabel}>ARAÇLAR</Text>
+          <Text style={s.cardLabel}>BİLDİRİMLER</Text>
           <MenuRow
             Icon={BellIcon}
             color={c.brand}
             title="Hatırlatıcılar"
             sub={notificationsEnabled ? 'Açık' : 'Çekiliş hatırlatma ve sonuç bildirimi'}
             onPress={() => router.push('/notifications')}
-          />
-          <MenuRow
-            Icon={StatsIcon}
-            color={c.brand}
-            title="İstatistikler"
-            sub="En çok, en az, sıcak ve soğuk"
-            onPress={() => router.push('/(tabs)/results?tab=stats')}
-          />
-          <MenuRow
-            Icon={SearchIcon}
-            color={c.brand}
-            title="Sayı analizi"
-            sub="Sayılarını sorgula"
-            onPress={() => router.push('/(tabs)/results?tab=analyze')}
             last
           />
         </Surface>
