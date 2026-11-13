@@ -133,7 +133,6 @@ export function ResultsTab({
       return (
         <PressableScale onPress={() => toggle(draw.id)} style={s.historyCardWrap}>
           <View style={s.historyCard}>
-            <View style={[s.drawAccent, { backgroundColor: mainColor }]} />
             <View style={s.historyHead}>
               <View style={[s.historyBadge, { backgroundColor: `${mainColor}14` }]}>
                 <Text style={[s.historyBadgeText, { color: mainColor }]}>#{draw.draw_no}</Text>
@@ -188,7 +187,6 @@ export function ResultsTab({
         <View>
           <View style={s.latestWrap}>
             <View style={s.drawCard}>
-              <View style={[s.drawAccent, { backgroundColor: mainColor }]} />
               <View style={s.drawHeader}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.drawEyebrow}>SON ÇEKİLİŞ</Text>
@@ -260,17 +258,9 @@ function makeStyles(theme: AppTheme) {
     drawCard: {
       borderRadius: radius.xxl,
       padding: 18,
-      paddingLeft: 22,
       overflow: 'hidden',
       backgroundColor: c.surface,
       ...theme.shadowSm,
-    },
-    drawAccent: {
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: 4,
     },
     drawHeader: {
       flexDirection: 'row',
@@ -318,7 +308,6 @@ function makeStyles(theme: AppTheme) {
       backgroundColor: c.surface,
       borderRadius: radius.xl,
       padding: 14,
-      paddingLeft: 18,
       overflow: 'hidden',
     },
     historyHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },

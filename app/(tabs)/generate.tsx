@@ -23,10 +23,11 @@ import { NumberBall } from '../../components/ui/number-ball';
 import { PressableScale, Surface } from '../../components/ui/surface';
 import { Toggle } from '../../components/ui/toggle';
 import { STORAGE_KEYS } from '../../constants/storage-keys';
-import { AppTheme, spacing } from '../../constants/theme';
+import { AppTheme } from '../../constants/theme';
 import { useAlert } from '../../contexts/AlertContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePro } from '../../contexts/ProContext';
+import { mainBallLayout } from '../../lib/ballLayout';
 import { markCouponsDirty } from '../../lib/couponsStore';
 import { GameEmblem } from '../../lib/emblems';
 import {
@@ -59,25 +60,6 @@ import {
 } from '../../lib/icons';
 import { recordGoodMoment } from '../../lib/review-prompt';
 import { useTheme } from '../../lib/theme';
-
-/**
- * Top boyutu Sayısal Loto (6 sayı) ile aynı: ekrana göre 30–42px.
- * 6 sayılı oyunlarda tek satır (nowrap); On Numara wrap eder.
- */
-function mainBallLayout(count: number, screenWidth: number): { size: number; gap: number; nowrap: boolean } {
-  // resultCard: margin xl*2 + paddingLeft (xl+4) + paddingRight xl
-  const available = screenWidth - spacing.xl * 2 - (spacing.xl + 4) - spacing.xl;
-  const sayisalGap = 6;
-  const sayisalCount = 6;
-  const size = Math.max(
-    30,
-    Math.min(42, Math.floor((available - sayisalGap * (sayisalCount - 1)) / sayisalCount)),
-  );
-
-  if (count < 6) return { size, gap: 10, nowrap: true };
-  if (count > 6) return { size, gap: 6, nowrap: false };
-  return { size, gap: 6, nowrap: true };
-}
 
 function softHaptic() {
   if (Platform.OS === 'android') {
@@ -768,7 +750,6 @@ export default function GenerateScreen() {
             </View>
           ) : (
             <>
-              <View style={[s.resultAccent, { backgroundColor: mainColor }]} />
               <Text style={s.resultEyebrow}>SENİN KOLONUN</Text>
               <View
                 style={[
@@ -881,7 +862,6 @@ export default function GenerateScreen() {
 
         {showFilter ? (
           <Surface style={s.filterPanel}>
-            <View style={[s.panelAccent, { backgroundColor: mainColor }]} />
             <Text style={s.filterPanelTitle}>AKILLI FİLTRELER</Text>
 
             <Pressable
@@ -1034,7 +1014,6 @@ export default function GenerateScreen() {
                         onPress={() => handleRestore(entry)}
                         style={[s.historyEntry, { backgroundColor: c.surfaceAlt }]}
                       >
-                        <View style={[s.panelAccent, { backgroundColor: entryColor }]} />
                         <View style={s.historyEntryHead}>
                           <View style={s.historyEntryGameRow}>
                             <View style={[s.historyEntryEmblem, { backgroundColor: `${entryColor}14` }]}>
@@ -1176,15 +1155,7 @@ function makeStyles(theme: AppTheme) {
       borderRadius: radius.xxl,
       paddingVertical: 24,
       paddingHorizontal: spacing.xl,
-      paddingLeft: spacing.xl + 4,
       overflow: 'hidden',
-    },
-    resultAccent: {
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: 4,
     },
     resultEyebrow: { ...ty.micro, fontSize: 9, letterSpacing: 0.8, color: c.text3, textAlign: 'center', marginBottom: 14 },
     empty: { alignItems: 'center', gap: spacing.md, paddingVertical: 8 },
@@ -1201,14 +1172,7 @@ function makeStyles(theme: AppTheme) {
 
     saveBtn: { marginHorizontal: spacing.xl, marginTop: 10, alignSelf: 'stretch' },
 
-    filterPanel: { marginHorizontal: spacing.xl, marginTop: spacing.md, padding: spacing.lg, paddingLeft: spacing.lg + 4, overflow: 'hidden' },
-    panelAccent: {
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: 4,
-    },
+    filterPanel: { marginHorizontal: spacing.xl, marginTop: spacing.md, padding: spacing.lg, overflow: 'hidden' },
     filterPanelTitle: { ...ty.micro, color: c.text2, marginBottom: spacing.md },
     toggleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: 14, borderRadius: radius.lg, backgroundColor: c.surfaceAlt },
     toggleTitle: { ...ty.title, color: c.text },
@@ -1240,7 +1204,7 @@ function makeStyles(theme: AppTheme) {
     historyEmptyIcon: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
     historyEmptyTitle: { ...ty.title, color: c.text },
     historyEmptyText: { ...ty.bodyMedium, color: c.text3, textAlign: 'center', maxWidth: 240 },
-    historyEntry: { padding: 12, paddingLeft: 16, borderRadius: radius.lg, marginBottom: 10, overflow: 'hidden' },
+    historyEntry: { padding: 12, borderRadius: radius.lg, marginBottom: 10, overflow: 'hidden' },
     historyEntryHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
     historyEntryGameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     historyEntryEmblem: {

@@ -116,7 +116,6 @@ export function AnalyzeTab({ game, refreshKey = 0 }: { game: Game; refreshKey?: 
   return (
     <View>
       <Surface style={s.inputCard}>
-        <View style={[s.drawAccent, { backgroundColor: mainColor }]} />
         <Text style={s.inputTitle}>Sayı analizi</Text>
         <Text style={s.inputLabel}>1–{game.max} arası sayıları virgülle ayırarak gir</Text>
         <TextInput
@@ -143,7 +142,6 @@ export function AnalyzeTab({ game, refreshKey = 0 }: { game: Game; refreshKey?: 
           </View>
           {result.stats.map((stat) => (
             <Surface key={stat.number} style={s.statCard}>
-              <View style={[s.drawAccent, { backgroundColor: mainColor }]} />
               <NumberBall value={stat.number} color={mainColor} variant="matched" size={46} />
               <View style={s.statInfo}>
                 <Row label="Toplam çıkış" accent={mainColor} value={`${stat.count} kez`} theme={theme} />
@@ -211,16 +209,8 @@ function makeStyles(theme: AppTheme) {
     inputCard: {
       marginHorizontal: 20,
       padding: spacing.lg,
-      paddingLeft: spacing.lg + 4,
       marginBottom: spacing.lg,
       overflow: 'hidden',
-    },
-    drawAccent: {
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: 4,
     },
     inputTitle: { ...ty.h3, color: c.text, marginBottom: 3 },
     inputLabel: { ...ty.caption, color: c.text2, marginBottom: 12 },
@@ -231,7 +221,6 @@ function makeStyles(theme: AppTheme) {
       marginHorizontal: 20,
       marginBottom: 10,
       padding: spacing.lg,
-      paddingLeft: spacing.lg + 4,
       flexDirection: 'row',
       gap: 14,
       alignItems: 'flex-start',

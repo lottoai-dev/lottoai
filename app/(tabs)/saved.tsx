@@ -898,7 +898,6 @@ const CouponTicket = React.memo(function CouponTicket({
 
   return (
     <View style={s.ticket}>
-      <View style={[s.ticketStripe, { backgroundColor: mainColor }]} />
       <View style={s.ticketBody}>
         <View style={s.ticketHead}>
           <View style={[s.ticketEmblem, { backgroundColor: `${mainColor}14` }]}>
@@ -1024,7 +1023,6 @@ function makeStyles(theme: AppTheme) {
       overflow: 'hidden',
     },
     ticketHidden: { display: 'none' },
-    ticketStripe: { width: 4 },
     ticketBody: { flex: 1, padding: 16 },
     ticketHead: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 14 },
     ticketEmblem: {

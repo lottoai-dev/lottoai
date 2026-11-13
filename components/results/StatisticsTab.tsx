@@ -247,7 +247,6 @@ export function StatisticsTab({ game, refreshKey = 0 }: { game: Game; refreshKey
   return (
     <View>
       <Surface style={s.summary}>
-        <View style={[s.drawAccent, { backgroundColor: mainColor }]} />
         <View style={s.summaryHead}>
           <View style={[s.summaryEmblem, { backgroundColor: `${mainColor}14` }]}>
             <GameEmblem game={game.id} size={32} color={mainColor} />
@@ -434,14 +433,7 @@ function makeStyles(theme: AppTheme) {
   const c = theme.colors;
   const { spacing, radius, typography: ty } = theme;
   return StyleSheet.create({
-    summary: { marginHorizontal: 20, padding: spacing.lg, paddingLeft: spacing.lg + 4, marginBottom: spacing.lg, overflow: 'hidden' },
-    drawAccent: {
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: 4,
-    },
+    summary: { marginHorizontal: 20, padding: spacing.lg, marginBottom: spacing.lg, overflow: 'hidden' },
     summaryHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: spacing.lg },
     summaryEmblem: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
     summaryName: { ...ty.h3, color: c.text },

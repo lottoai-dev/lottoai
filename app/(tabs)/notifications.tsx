@@ -148,7 +148,6 @@ function GameCard({
 
   return (
     <Surface style={s.gameCard}>
-      <View style={[s.gameAccent, { backgroundColor: color }]} />
       <View style={s.gameInner}>
         <View style={s.gameHeader}>
           <View style={[s.gameEmblem, { backgroundColor: `${color}14` }]}>
@@ -407,7 +406,6 @@ export default function NotificationsScreen() {
             onPress={canAskAgain ? handleRequestPermission : openSystemSettings}
           >
             <Surface style={s.permCard}>
-              <View style={[s.panelAccent, { backgroundColor: c.brand }]} />
               <View style={[s.permIcon, { backgroundColor: c.brandSoft }]}>
                 <BellIcon color={c.brand} size={20} />
               </View>
@@ -428,7 +426,6 @@ export default function NotificationsScreen() {
           </PressableScale>
         ) : (
           <Surface style={s.granted}>
-            <View style={[s.panelAccent, { backgroundColor: c.brand }]} />
             <CheckIcon color={c.brand} size={18} />
             <Text style={s.grantedText}>{t('notifGranted')}</Text>
           </Surface>
@@ -477,15 +474,8 @@ function makeStyles(theme: AppTheme) {
 
     permCard: {
       flexDirection: 'row', alignItems: 'center', gap: 12,
-      marginHorizontal: spacing.xl, padding: 16, paddingLeft: 20,
+      marginHorizontal: spacing.xl, padding: 16,
       borderRadius: radius.xl, marginBottom: spacing.md, overflow: 'hidden',
-    },
-    panelAccent: {
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: 4,
     },
     permIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
     permTitle: { ...ty.title, color: c.text },
@@ -494,7 +484,7 @@ function makeStyles(theme: AppTheme) {
 
     granted: {
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-      gap: 8, marginHorizontal: spacing.xl, padding: 13, paddingLeft: 17,
+      gap: 8, marginHorizontal: spacing.xl, padding: 13,
       borderRadius: radius.lg, marginBottom: spacing.lg, overflow: 'hidden',
     },
     grantedText: { ...ty.bodySemibold, color: c.text },
@@ -505,7 +495,6 @@ function makeStyles(theme: AppTheme) {
       marginHorizontal: spacing.xl, marginBottom: 12,
       flexDirection: 'row', overflow: 'hidden', borderRadius: radius.xl,
     },
-    gameAccent: { width: 4 },
     gameInner: { flex: 1, padding: 16 },
     gameHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
     gameEmblem: {

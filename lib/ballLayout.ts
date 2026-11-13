@@ -5,7 +5,8 @@ export function mainBallLayout(
   count: number,
   screenWidth: number,
 ): { size: number; gap: number; nowrap: boolean } {
-  const available = screenWidth - spacing.xl * 2 - (spacing.xl + 4) - spacing.xl;
+  // Sonuç kartı: dış boşluk xl*2 + iç boşluk xl*2
+  const available = screenWidth - spacing.xl * 4;
   const sayisalGap = 6;
   const sayisalCount = 6;
   const size = Math.max(

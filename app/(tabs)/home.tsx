@@ -564,7 +564,6 @@ export default function HomeScreen() {
                     style={{ width: CARD_WIDTH }}
                   >
                     <View style={s.drawCard}>
-                      <View style={[s.drawAccent, { backgroundColor: meta.color }]} />
                       <View style={s.drawHeader}>
                         <View style={{ flex: 1 }}>
                           <View style={s.drawEyebrowRow}>
@@ -957,16 +956,8 @@ function makeStyles(theme: AppTheme) {
     drawCard: {
       borderRadius: radius.xxl,
       padding: 18,
-      paddingLeft: 22,
       overflow: 'hidden',
       backgroundColor: c.surface,
-    },
-    drawAccent: {
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: 4,
     },
     newBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill },
     newBadgeText: { ...ty.micro, color: '#fff', fontFamily: theme.font.extrabold },

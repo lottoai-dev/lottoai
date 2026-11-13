@@ -207,7 +207,6 @@ export default function ProfileScreen() {
         )}
 
         <Surface style={s.avatarCard}>
-          <View style={[s.panelAccent, { backgroundColor: c.brand }]} />
           <View style={[s.avatar, { backgroundColor: c.brandSoft }]}>
             <Text style={[s.avatarText, { color: c.brand }]}>{name ? name.charAt(0).toUpperCase() : 'L'}</Text>
           </View>
@@ -350,19 +349,11 @@ function makeStyles(theme: AppTheme) {
       marginHorizontal: spacing.xl,
       marginBottom: spacing.md,
       padding: 22,
-      paddingLeft: 26,
       flexDirection: 'row',
       alignItems: 'center',
       gap: 16,
       borderRadius: radius.xxl,
       overflow: 'hidden',
-    },
-    panelAccent: {
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: 4,
     },
     avatar: { width: 64, height: 64, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
     avatarText: { fontFamily: theme.font.bold, fontSize: 28 },

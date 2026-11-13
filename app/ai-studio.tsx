@@ -447,7 +447,6 @@ export default function AiStudioScreen() {
             </View>
           ) : (
             <>
-              <View style={[s.resultAccent, { backgroundColor: c.brand }]} />
               <Text style={s.resultEyebrow}>LOTA KOLONUN</Text>
               <View
                 style={[
@@ -602,7 +601,6 @@ export default function AiStudioScreen() {
                         onPress={() => handleRestore(entry)}
                         style={[s.historyEntry, { backgroundColor: c.surfaceAlt }]}
                       >
-                        <View style={[s.panelAccent, { backgroundColor: entryColor }]} />
                         <View style={s.historyEntryHead}>
                           <View style={s.historyEntryGameRow}>
                             <View style={[s.historyEntryEmblem, { backgroundColor: `${entryColor}14` }]}>
@@ -740,15 +738,7 @@ function makeStyles(theme: AppTheme) {
       borderRadius: radius.xxl,
       paddingVertical: 24,
       paddingHorizontal: sp.xl,
-      paddingLeft: sp.xl + 4,
       overflow: 'hidden',
-    },
-    resultAccent: {
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: 4,
     },
     resultEyebrow: {
       ...ty.micro,
@@ -791,7 +781,7 @@ function makeStyles(theme: AppTheme) {
     historyEmptyIcon: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
     historyEmptyTitle: { ...ty.title, color: c.text },
     historyEmptyText: { ...ty.bodyMedium, color: c.text3, textAlign: 'center', maxWidth: 240 },
-    historyEntry: { padding: 12, paddingLeft: 16, borderRadius: radius.lg, marginBottom: 10, overflow: 'hidden' },
+    historyEntry: { padding: 12, borderRadius: radius.lg, marginBottom: 10, overflow: 'hidden' },
     historyEntryHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
     historyEntryGameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     historyEntryEmblem: {
@@ -804,13 +794,6 @@ function makeStyles(theme: AppTheme) {
     historyEntryGame: { ...ty.title },
     historyEntryTime: { ...ty.caption, color: c.text3 },
     historyEntryBalls: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, alignItems: 'center' },
-    panelAccent: {
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: 4,
-    },
     modalActions: { marginTop: sp.md, gap: sp.sm },
     quotaCard: {
       borderRadius: radius.xxl,
