@@ -8,11 +8,13 @@ import { AppTheme } from '../../constants/theme';
 import { usePro } from '../../contexts/ProContext';
 import {
   consecutiveDistribution,
+  highLowDistribution,
   parityDistribution,
   sumDistribution,
   supportsParityStats,
   supportsSumStats,
   type ConsecutiveDistribution,
+  type HighLowDistribution,
   type ParityDistribution,
   type SumDistribution,
 } from '../../lib/drawStats';
@@ -43,6 +45,7 @@ const SUBTABS = [
   { key: 'hot', label: 'Sıcak' },
   { key: 'cold', label: 'Soğuk' },
   { key: 'parity', label: 'Tek/Çift' },
+  { key: 'highlow', label: 'Küçük/Büyük' },
   { key: 'sum', label: 'Toplam', pro: true },
   { key: 'consecutive', label: 'Ardışık', pro: true },
 ] as const;
@@ -132,6 +135,7 @@ export function StatisticsTab({ game, refreshKey = 0 }: { game: Game; refreshKey
   const [hotNumbers, setHotNumbers] = useState<RecencyStat[]>([]);
   const [coldNumbers, setColdNumbers] = useState<RecencyStat[]>([]);
   const [parity, setParity] = useState<ParityDistribution | null>(null);
+  const [highLow, setHighLow] = useState<HighLowDistribution | null>(null);
   const [sums, setSums] = useState<SumDistribution | null>(null);
   const [consecutive, setConsecutive] = useState<ConsecutiveDistribution | null>(null);
   const [activeTab, setActiveTab] = useState<SubKey>('most');
@@ -159,6 +163,7 @@ export function StatisticsTab({ game, refreshKey = 0 }: { game: Game; refreshKey
           setHotNumbers([]);
           setColdNumbers([]);
           setParity(null);
+          setHighLow(null);
           setSums(null);
           setConsecutive(null);
           return;
@@ -171,6 +176,7 @@ export function StatisticsTab({ game, refreshKey = 0 }: { game: Game; refreshKey
           setHotNumbers([]);
           setColdNumbers([]);
           setParity(null);
+          setHighLow(null);
           setSums(null);
           setConsecutive(null);
           return;
@@ -222,6 +228,7 @@ export function StatisticsTab({ game, refreshKey = 0 }: { game: Game; refreshKey
         setHotNumbers(ranked.slice(0, 10));
         setColdNumbers([...ranked].reverse().slice(0, 10));
         setParity(supportsParityStats(game.id) ? parityDistribution(drawNumbers, game.count) : null);
+        setHighLow(supportsParityStats(game.id) ? highLowDistribution(drawNumbers, game.count, game.max) : null);
         setSums(sumDistribution(drawNumbers, game.count, game.id));
         setConsecutive(supportsParityStats(game.id) ? consecutiveDistribution(drawNumbers, game.count) : null);
       } finally {
@@ -306,7 +313,14 @@ export function StatisticsTab({ game, refreshKey = 0 }: { game: Game; refreshKey
                   accessibilityLabel={locked ? `${tab.label}, Pro` : tab.label}
                 >
                   {locked ? <LockIcon color={active ? '#fff' : c.text3} size={12} strokeWidth={2.4} /> : null}
-                  <Text style={[s.subtabText, { color: active ? '#fff' : c.text2 }]}>{tab.label}</Text>
+                  <Text
+                    style={[s.subtabText, { color: active ? '#fff' : c.text2 }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.85}
+                  >
+                    {tab.label}
+                  </Text>
                 </Pressable>
               );
             })}
@@ -329,7 +343,7 @@ export function StatisticsTab({ game, refreshKey = 0 }: { game: Game; refreshKey
                 style={{ marginTop: 14, alignSelf: 'stretch' }}
               />
             </Surface>
-          ) : activeTab === 'parity' || activeTab === 'sum' || activeTab === 'consecutive' ? (
+          ) : activeTab === 'parity' || activeTab === 'highlow' || activeTab === 'sum' || activeTab === 'consecutive' ? (
             game.id === 'onnumara' ? (
               <Text style={s.note}>
                 On Numara{"'"}da çekilişte 22 sayı çıktığı için bu istatistik gösterilmiyor.
@@ -350,6 +364,28 @@ export function StatisticsTab({ game, refreshKey = 0 }: { game: Game; refreshKey
                 />
               ) : (
                 <Text style={s.note}>Bu dönem için tek/çift verisi bulunamadı.</Text>
+              )
+            ) : activeTab === 'highlow' ? (
+              highLow && highLow.total > 0 ? (
+                <>
+                  <Text style={s.distHeader}>
+                    Küçük: 1–{highLow.lowMax} · Büyük: {highLow.lowMax + 1}–{game.max}
+                  </Text>
+                  <DistributionList
+                    rows={highLow.rows.map((r) => ({
+                      key: r.low,
+                      label: `${r.low} küçük – ${r.high} büyük`,
+                      count: r.count,
+                      percentage: r.percentage,
+                    }))}
+                    maxCount={highLow.maxCount}
+                    accent={mainColor}
+                    styles={s}
+                    theme={theme}
+                  />
+                </>
+              ) : (
+                <Text style={s.note}>Bu dönem için küçük/büyük verisi bulunamadı.</Text>
               )
             ) : activeTab === 'consecutive' ? (
               consecutive && consecutive.total > 0 ? (
@@ -447,8 +483,9 @@ function makeStyles(theme: AppTheme) {
     // Filtreler kaydırma yerine alt satıra geçer; her satırdaki çipler genişleyip satırı
     // kenardan kenara doldurur (ücretsiz beşli üstte, Pro filtreleri altta).
     subtabRow: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 20, columnGap: 6, rowGap: 8, marginBottom: spacing.lg },
-    subtab: { flexGrow: 1, paddingHorizontal: 12, paddingVertical: 9, borderRadius: radius.pill },
-    subtabText: { ...ty.caption, fontFamily: theme.font.semibold },
+    // Satır başına 4 eşit seçenek: 4 × %23 + 3 boşluk sığar, 5. seçenek alt satıra iner.
+    subtab: { flexBasis: '23%', flexGrow: 1, paddingHorizontal: 6, paddingVertical: 9, borderRadius: radius.pill },
+    subtabText: { ...ty.caption, fontFamily: theme.font.semibold, flexShrink: 1 },
     subtabInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
     proTeaser: { marginHorizontal: 20, padding: 20, alignItems: 'center' },
     proTeaserIcon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
@@ -462,7 +499,7 @@ function makeStyles(theme: AppTheme) {
     barVal: { width: 50, alignItems: 'flex-end' },
     barCount: { ...ty.bodySemibold, color: c.text, fontVariant: ['tabular-nums'], fontSize: 13 },
     barPct: { ...ty.caption, color: c.text3, fontSize: 11 },
-    distLabel: { ...ty.bodySemibold, color: c.text, fontSize: 13, width: 116, fontVariant: ['tabular-nums'] },
+    distLabel: { ...ty.bodySemibold, color: c.text, fontSize: 13, width: 132, fontVariant: ['tabular-nums'] },
     distHeader: { ...ty.bodySemibold, color: c.text2, fontSize: 13, marginHorizontal: 20, marginBottom: spacing.md, fontVariant: ['tabular-nums'] },
     note: { ...ty.caption, color: c.text3, textAlign: 'center', marginHorizontal: 20, marginTop: spacing.md },
   });

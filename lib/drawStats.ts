@@ -6,7 +6,7 @@
 import { countConsecutivePairs } from './kolonFacts';
 
 // Toplam ve Ardışık istatistikleri Pro'ya ait: StatisticsTab, Pro olmayan
-// kullanıcıya bu sekmeleri kilitli gösterir (usePro). Tek/Çift ücretsiz.
+// kullanıcıya bu sekmeleri kilitli gösterir (usePro). Tek/Çift ve Küçük/Büyük ücretsiz.
 
 export type ParityRow = {
   odd: number;
@@ -61,6 +61,54 @@ export function parityDistribution(draws: number[][], count: number): ParityDist
  */
 export function supportsParityStats(gameId: string): boolean {
   return gameId !== 'onnumara';
+}
+
+/* ─────────────── Küçük/Büyük dağılımı ─────────────── */
+
+export type HighLowRow = {
+  low: number;
+  high: number;
+  count: number;
+  percentage: number;
+};
+
+export type HighLowDistribution = {
+  rows: HighLowRow[];
+  total: number;
+  maxCount: number;
+  /** Küçük sayıların üst sınırı (dahil); büyükler lowMax + 1'den başlar. */
+  lowMax: number;
+};
+
+/**
+ * Her çekilişte kaç ana sayının alt yarıdan (1…max/2), kaçının üst yarıdan
+ * geldiğini sayar. Örn. Çılgın Sayısal: küçük 1–45, büyük 46–90.
+ * Tek/Çift ile aynı kurala uyar: On Numara'da gösterilmez (supportsParityStats).
+ */
+export function highLowDistribution(draws: number[][], count: number, max: number): HighLowDistribution {
+  const lowMax = Math.floor(max / 2);
+  const counts = new Array<number>(count + 1).fill(0); // index = küçük adedi
+  let total = 0;
+
+  for (const nums of draws) {
+    if (nums.length !== count) continue;
+    const low = nums.filter((n) => n <= lowMax).length;
+    counts[low] += 1;
+    total += 1;
+  }
+
+  const rows: HighLowRow[] = [];
+  for (let low = count; low >= 0; low--) {
+    const c = counts[low];
+    rows.push({
+      low,
+      high: count - low,
+      count: c,
+      percentage: total > 0 ? Math.round((c / total) * 100) : 0,
+    });
+  }
+
+  return { rows, total, maxCount: Math.max(0, ...counts), lowMax };
 }
 
 /* ─────────────── Toplam dağılımı ─────────────── */
