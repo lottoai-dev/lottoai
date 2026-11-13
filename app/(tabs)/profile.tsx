@@ -18,7 +18,7 @@ import { useBildirim } from '../../contexts/BildirimContext';
 import { usePro } from '../../contexts/ProContext';
 import { deleteAccount } from '../../lib/delete-account';
 import { openSubscriptionManagement } from '../../lib/purchases';
-import { BrandMark } from '../../lib/emblems';
+import { openStoreReviewPage } from '../../lib/review-prompt';
 import {
     BellIcon,
     CheckIcon,
@@ -26,14 +26,21 @@ import {
     CloseIcon,
     DocIcon,
     EditIcon,
-    InfoIcon,
+    HelpIcon,
+    LockIcon,
     LogOutIcon,
     LotaMark,
     MailIcon,
     ShieldIcon,
-    TrashIcon,
+    StarIcon,
+    type IconProps,
 } from '../../lib/icons';
 import { useTheme } from '../../lib/theme';
+
+/** Gizlilik satırı: kilit, menüdeki diğer ikonlarla aynı çizgi kalınlığında. */
+function PrivacyIcon(props: IconProps) {
+  return <LockIcon {...props} strokeWidth={1.7} />;
+}
 
 function softHaptic() {
   if (Platform.OS === 'android') {
@@ -237,21 +244,14 @@ export default function ProfileScreen() {
         </Surface>
 
         <Surface style={s.card}>
-          <View style={[s.panelAccent, { backgroundColor: c.brand }]} />
-          <Text style={s.cardLabel}>ABONELİK</Text>
+          <Text style={s.cardLabel}>HESAP</Text>
           <MenuRow
             Icon={LotaMark}
             color={c.brand}
             title={isPro ? 'LottoAI Pro aktif' : "LottoAI Pro'ya geç"}
             sub={isPro ? 'Aboneliği görüntüle ve yönet' : 'Sınırsız kullanım, gelişmiş istatistik'}
             onPress={() => router.push('/pro' as never)}
-            last
           />
-        </Surface>
-
-        <Surface style={s.card}>
-          <View style={[s.panelAccent, { backgroundColor: c.brand }]} />
-          <Text style={s.cardLabel}>BİLDİRİMLER</Text>
           <MenuRow
             Icon={BellIcon}
             color={c.brand}
@@ -262,8 +262,27 @@ export default function ProfileScreen() {
           />
         </Surface>
 
+        <Surface style={s.card}>
+          <Text style={s.cardLabel}>DESTEK</Text>
+          <MenuRow Icon={HelpIcon} color={c.text2} title="Sık sorulan sorular" sub="Merak ettiklerin" onPress={() => router.push('/legal')} />
+          <MenuRow Icon={MailIcon} color={c.text2} title="Bize ulaş" sub="support@getlottoai.app" onPress={() => Linking.openURL('mailto:support@getlottoai.app')} />
+          <MenuRow
+            Icon={StarIcon}
+            color={c.text2}
+            title="Uygulamayı değerlendir"
+            sub={Platform.OS === 'ios' ? "App Store'da puan ver" : "Google Play'de puan ver"}
+            onPress={() => { void openStoreReviewPage(); }}
+            last
+          />
+        </Surface>
+
+        <Surface style={s.card}>
+          <Text style={s.cardLabel}>YASAL</Text>
+          <MenuRow Icon={PrivacyIcon} color={c.text2} title="Gizlilik politikası" sub="Kişisel verilerin" onPress={() => Linking.openURL(PRIVACY_URL)} />
+          <MenuRow Icon={DocIcon} color={c.text2} title="Kullanım koşulları" sub="Uygulama kuralları" onPress={() => Linking.openURL(TERMS_URL)} last />
+        </Surface>
+
         <Surface style={s.responsible}>
-          <View style={[s.panelAccent, { backgroundColor: c.brand }]} />
           <View style={s.responsibleHead}>
             <View style={[s.responsibleIcon, { backgroundColor: c.brandSoft }]}>
               <ShieldIcon color={c.brand} size={20} />
@@ -282,43 +301,30 @@ export default function ProfileScreen() {
           </Text>
         </Surface>
 
-        <Surface style={s.card}>
-          <View style={[s.panelAccent, { backgroundColor: c.brand }]} />
-          <Text style={s.cardLabel}>HAKKINDA</Text>
-          <MenuRow Icon={ShieldIcon} color={c.text2} title="Gizlilik politikası" sub="Kişisel verilerin" onPress={() => Linking.openURL(PRIVACY_URL)} />
-          <MenuRow Icon={DocIcon} color={c.text2} title="Kullanım koşulları" sub="Uygulama kuralları" onPress={() => Linking.openURL(TERMS_URL)} />
-          <MenuRow Icon={InfoIcon} color={c.text2} title="Sık sorulan sorular" sub="Uygulama hakkında" onPress={() => router.push('/legal')} />
-          <MenuRow Icon={MailIcon} color={c.text2} title="Bize ulaş" sub="support@getlottoai.app" onPress={() => Linking.openURL('mailto:support@getlottoai.app')} />
-          <MenuRow Icon={InfoIcon} color={c.text3} title="Versiyon" sub={APP_VERSION} last />
-        </Surface>
-
         {user && (
           <>
             <PressableScale
               haptic={false}
               onPress={() => { softHaptic(); handleSignOut(); }}
-              style={[s.danger, { backgroundColor: c.dangerSoft }]}
+              style={[s.signOut, { backgroundColor: c.surface }]}
             >
-              <LogOutIcon color={c.danger} size={20} />
-              <Text style={[s.dangerText, { color: c.danger }]}>Çıkış Yap</Text>
+              <LogOutIcon color={c.text2} size={20} />
+              <Text style={[s.signOutText, { color: c.text }]}>Çıkış Yap</Text>
             </PressableScale>
 
-            <PressableScale
-              haptic={false}
+            <Pressable
               onPress={() => { softHaptic(); handleDeleteAccount(); }}
-              style={[s.danger, { backgroundColor: c.dangerSoft }]}
+              style={s.deleteLink}
+              hitSlop={8}
+              accessibilityRole="button"
             >
-              <TrashIcon color={c.danger} size={20} />
-              <Text style={[s.dangerText, { color: c.danger }]}>Hesabımı sil</Text>
-            </PressableScale>
+              <Text style={[s.deleteLinkText, { color: c.danger }]}>Hesabımı sil</Text>
+            </Pressable>
           </>
         )}
 
-        <View style={s.footer}>
-          <BrandMark size={38} />
-          <Text style={s.footerText}>LottoAI · v{APP_VERSION}</Text>
-          <Text style={s.footerSub}>18+ · Şans oyunları asistanı</Text>
-        </View>
+        {/* Sürüm yalnızca burada görünür (destek için gerekli). */}
+        <Text style={s.footerText}>LottoAI v{APP_VERSION} · 18+</Text>
       </ScrollView>
     </View>
   );
@@ -370,7 +376,7 @@ function makeStyles(theme: AppTheme) {
     },
     editBtn: { width: 42, height: 42, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
 
-    card: { marginHorizontal: spacing.xl, marginBottom: spacing.md, paddingHorizontal: spacing.lg, paddingLeft: spacing.lg + 4, paddingVertical: 16, overflow: 'hidden' },
+    card: { marginHorizontal: spacing.xl, marginBottom: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: 16, overflow: 'hidden' },
     cardLabel: { ...ty.micro, color: c.text3, marginBottom: 10 },
 
     menuRow: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 13 },
@@ -378,7 +384,7 @@ function makeStyles(theme: AppTheme) {
     menuTitle: { ...ty.bodySemibold, color: c.text },
     menuSub: { ...ty.caption, color: c.text3, marginTop: 1 },
 
-    responsible: { marginHorizontal: spacing.xl, marginBottom: spacing.md, padding: 16, paddingLeft: 20, borderRadius: radius.xl, overflow: 'hidden' },
+    responsible: { marginHorizontal: spacing.xl, marginBottom: spacing.lg, padding: 16, borderRadius: radius.xl, overflow: 'hidden' },
     responsibleHead: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
     responsibleIcon: {
       width: 36,
@@ -390,15 +396,16 @@ function makeStyles(theme: AppTheme) {
     responsibleTitle: { ...ty.title, color: c.text },
     responsibleText: { ...ty.caption, color: c.text2, lineHeight: 19 },
 
-    danger: {
+    signOut: {
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-      gap: 10, marginHorizontal: spacing.xl, marginBottom: spacing.md,
+      gap: 10, marginHorizontal: spacing.xl, marginBottom: spacing.sm,
       padding: 14, borderRadius: radius.pill,
     },
-    dangerText: { ...ty.title },
+    signOutText: { ...ty.title },
+    // Geri alınamaz ve nadir: Çıkış Yap kadar göze batmasın.
+    deleteLink: { alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 16 },
+    deleteLinkText: { ...ty.label },
 
-    footer: { alignItems: 'center', gap: 5, paddingTop: 18 },
-    footerText: { ...ty.label, color: c.text2, marginTop: 4 },
-    footerSub: { ...ty.caption, color: c.text3 },
+    footerText: { ...ty.caption, color: c.text3, textAlign: 'center', paddingTop: 14 },
   });
 }

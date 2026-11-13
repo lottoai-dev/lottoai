@@ -257,6 +257,34 @@ export function MailIcon({ color, size = 24, strokeWidth = 1.7 }: IconProps) {
   );
 }
 
+export function HelpIcon({ color, size = 24, strokeWidth = 1.8 }: IconProps) {
+  return (
+    <Svg {...base(size)}>
+      <Circle cx={12} cy={12} r={9} stroke={color} strokeWidth={strokeWidth} />
+      <Path
+        d="M9.6 9.4a2.5 2.5 0 0 1 4.85.85c0 1.65-2.45 2.2-2.45 3.75M12 16.9h.01"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function StarIcon({ color, size = 24, strokeWidth = 1.7 }: IconProps) {
+  return (
+    <Svg {...base(size)}>
+      <Path
+        d="M12 3.6l2.6 5.3 5.8.85-4.2 4.1 1 5.8L12 16.9l-5.2 2.75 1-5.8-4.2-4.1 5.8-.85L12 3.6z"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
 export function SettingsIcon({ color, size = 24, strokeWidth = 1.7 }: IconProps) {
   return (
     <Svg {...base(size)}>
