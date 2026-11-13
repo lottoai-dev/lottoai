@@ -119,6 +119,9 @@ export default function TabLayout() {
     <View style={styles.root}>
     <Tabs
       tabBar={(props) => <LottoTabBar {...props} />}
+      // Gizli sekmeler (Hatırlatıcılar, SSS, Bildirimler) geri tuşunda açıldıkları
+      // ekrana dönsün; varsayılan 'firstRoute' hep Ana Sayfa'ya götürüyordu.
+      backBehavior="history"
       screenOptions={{ headerShown: false, animation: 'none', freezeOnBlur: true }}
     >
       <Tabs.Screen name="home" />
