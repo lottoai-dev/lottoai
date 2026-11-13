@@ -1,7 +1,7 @@
 // components/results/StatisticsTab.tsx
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/text';
 
 import { AppTheme } from '../../constants/theme';
@@ -292,7 +292,7 @@ export function StatisticsTab({ game, refreshKey = 0 }: { game: Game; refreshKey
         />
       ) : (
         <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.subtabRow}>
+          <View style={s.subtabRow}>
             {SUBTABS.map((tab) => {
               const active = activeTab === tab.key;
               const locked = !isPro && isProTab(tab.key);
@@ -311,8 +311,7 @@ export function StatisticsTab({ game, refreshKey = 0 }: { game: Game; refreshKey
                 </Pressable>
               );
             })}
-            <View style={{ width: 8 }} />
-          </ScrollView>
+          </View>
 
           {!isPro && isProTab(activeTab) ? (
             <Surface style={s.proTeaser}>
@@ -453,10 +452,12 @@ function makeStyles(theme: AppTheme) {
     filterRow: { flexDirection: 'row', gap: 8 },
     filterBtn: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: radius.pill },
     filterText: { ...ty.caption, fontFamily: theme.font.semibold },
-    subtabRow: { paddingHorizontal: 20, gap: 8, marginBottom: spacing.lg },
-    subtab: { paddingHorizontal: 15, paddingVertical: 9, borderRadius: radius.pill },
+    // Filtreler kaydırma yerine alt satıra geçer; her satırdaki çipler genişleyip satırı
+    // kenardan kenara doldurur (ücretsiz beşli üstte, Pro filtreleri altta).
+    subtabRow: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 20, columnGap: 6, rowGap: 8, marginBottom: spacing.lg },
+    subtab: { flexGrow: 1, paddingHorizontal: 12, paddingVertical: 9, borderRadius: radius.pill },
     subtabText: { ...ty.caption, fontFamily: theme.font.semibold },
-    subtabInner: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+    subtabInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
     proTeaser: { marginHorizontal: 20, padding: 20, alignItems: 'center' },
     proTeaserIcon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
     proTeaserTitle: { ...ty.h3, color: c.text, textAlign: 'center' },
