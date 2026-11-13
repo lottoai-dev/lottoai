@@ -243,7 +243,7 @@ export function ResultsTab({
           </View>
         ) : (
           <View style={[s.note, { backgroundColor: c.surfaceAlt }]}>
-            <Text style={s.noteText}>Sonuçlar resmî kaynaklardan derlenir. Resmî sonuç için Milli Piyango'yu esas alın.</Text>
+            <Text style={s.noteText}>Sonuçlar resmî kaynaklardan derlenir. Resmî sonuç için Milli Piyango&apos;yu esas al.</Text>
           </View>
         )
       }

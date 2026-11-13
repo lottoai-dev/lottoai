@@ -322,7 +322,7 @@ export default function AiStudioScreen() {
     if (savingCouponRef.current || savingCoupon) return;
     softHaptic();
     if (generatedNumbers.length === 0) {
-      showAlert('Uyarı', 'Önce bir kolon üretin.');
+      showAlert('Uyarı', 'Önce bir kolon üret.');
       return;
     }
     if (!user) {
@@ -343,7 +343,7 @@ export default function AiStudioScreen() {
       const coupons = await loadSavedCoupons();
       const persist = async () => {
         await persistSavedCoupon(entry);
-        showAlert('Kaydedildi', "Kolonunuz Kolonlarım'a eklendi.", [
+        showAlert('Kaydedildi', "Kolonun Kolonlarım'a eklendi.", [
           { text: 'Tamam' },
           { text: 'Kolonlarıma git', onPress: () => router.push('/(tabs)/saved') },
         ]);
@@ -352,7 +352,7 @@ export default function AiStudioScreen() {
       if (isDuplicateCoupon(coupons, entry)) {
         showAlert(
           'Aynı kolon zaten kayıtlı',
-          'Bu kombinasyon daha önce kaydedilmiş. Yine de kaydetmek ister misiniz?',
+          'Bu kombinasyon daha önce kaydedilmiş. Yine de kaydetmek ister misin?',
           [
             { text: 'Vazgeç', style: 'cancel' },
             {

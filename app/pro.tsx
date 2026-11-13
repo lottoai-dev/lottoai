@@ -179,7 +179,7 @@ export default function ProScreen() {
       : 'Abone ol';
 
   const storeName = Platform.OS === 'ios' ? 'App Store' : 'Google Play';
-  const accountName = Platform.OS === 'ios' ? 'Apple hesabınızdan' : 'Google Play hesabınızdan';
+  const accountName = Platform.OS === 'ios' ? 'Apple hesabından' : 'Google Play hesabından';
 
   const benefits = [
     `Sınırsız filtreli kolon (ücretsiz: günde ${featureDailyLimit('filtered_coupon')})`,

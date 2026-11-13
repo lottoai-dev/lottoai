@@ -453,8 +453,8 @@ export default function NotificationsScreen() {
         <View style={[s.note, { backgroundColor: c.surfaceAlt }]}>
           <ClockIcon color={c.text3} size={15} />
           <Text style={s.noteText}>
-            Çekiliş hatırlatıcıları kapanış saatinden seçtiğiniz süre kadar önce gelir.
-            Sonuç bildirimleri yalnızca çekiliş sonuçları uygulamaya girildiğinde gönderilir; Kolonlarım'a yönlendirir.
+            Çekiliş hatırlatıcıları kapanış saatinden seçtiğin süre kadar önce gelir.
+            Sonuç bildirimleri yalnızca çekiliş sonuçları uygulamaya girildiğinde gönderilir; Kolonlarım&apos;a yönlendirir.
           </Text>
         </View>
       </ScrollView>

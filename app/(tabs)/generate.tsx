@@ -388,18 +388,18 @@ export default function GenerateScreen() {
       return;
     }
     if (filters.includeNumbers.length > selectedGame.count) {
-      showAlert('Filtre hatası', `En fazla ${selectedGame.count} zorunlu sayı belirleyebilirsiniz.`);
+      showAlert('Filtre hatası', `En fazla ${selectedGame.count} zorunlu sayı belirleyebilirsin.`);
       return;
     }
 
     const nums = generateWithConstraints(selectedGame.count, selectedGame.max, filters);
 
     if (nums === null) {
-      showAlert('Üretim başarısız', 'Seçili filtrelerle uygun bir kombinasyon bulunamadı. Filtreleri gevşetmeyi deneyin.');
+      showAlert('Üretim başarısız', 'Seçili filtrelerle uygun bir kombinasyon bulunamadı. Filtreleri gevşetmeyi dene.');
       return;
     }
     if (nums.length === 0) {
-      showAlert('Filtre hatası', 'Zorunlu sayılar çok fazla. Lütfen sayı adedini azaltın.');
+      showAlert('Filtre hatası', 'Zorunlu sayılar çok fazla. Sayı adedini azalt.');
       return;
     }
 
@@ -645,7 +645,7 @@ export default function GenerateScreen() {
     if (savingCouponRef.current || savingCoupon) return;
     softHaptic();
     if (generatedNumbers.length === 0) {
-      showAlert('Uyarı', 'Önce bir kolon üretin.');
+      showAlert('Uyarı', 'Önce bir kolon üret.');
       return;
     }
     if (!user) {
@@ -667,7 +667,7 @@ export default function GenerateScreen() {
         coupons.unshift(buildCoupon(entry));
         await AsyncStorage.setItem(STORAGE_KEYS.SAVED_COUPONS, JSON.stringify(coupons));
         markCouponsDirty();
-        showAlert('Kaydedildi', "Kolonunuz Kolonlarım'a eklendi.", [
+        showAlert('Kaydedildi', "Kolonun Kolonlarım'a eklendi.", [
           { text: 'Tamam' },
           { text: 'Kolonlarıma git', onPress: () => router.push('/(tabs)/saved') },
         ]);
@@ -675,7 +675,7 @@ export default function GenerateScreen() {
       if (isDup(coupons, entry)) {
         showAlert(
           'Aynı kolon zaten kayıtlı',
-          'Bu kombinasyon daha önce kaydedilmiş. Yine de kaydetmek ister misiniz?',
+          'Bu kombinasyon daha önce kaydedilmiş. Yine de kaydetmek ister misin?',
           [
             { text: 'Vazgeç', style: 'cancel' },
             {

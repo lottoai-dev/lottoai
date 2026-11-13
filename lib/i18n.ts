@@ -20,7 +20,7 @@ export const t = (key: string, params?: Record<string, string | number>): string
     saveBtn: 'Kolonu kaydet',
     bonusLabel: 'Şans Topu',
     savedSuccess: 'Kaydedildi',
-    savedSuccessMsg: 'Kolonunuz başarıyla kaydedildi.',
+    savedSuccessMsg: 'Kolonun başarıyla kaydedildi.',
     drawResults: 'Çekiliş sonuçları',
     drawResultsSub: 'Son çekiliş sonuçlarını görüntüle',
     latestDraw: 'SON ÇEKİLİŞ',

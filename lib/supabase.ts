@@ -51,10 +51,10 @@ export async function safeQuery<T>(
   } catch (err: any) {
     console.error('[safeQuery]', err, { name: err.name });
     if (err.name === 'AbortError') {
-      return { data: null, error: 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.' };
+      return { data: null, error: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.' };
     }
     if (err.message?.includes('Network request failed')) {
-      return { data: null, error: 'İnternet bağlantısı yok. Lütfen bağlantınızı kontrol edin.' };
+      return { data: null, error: 'İnternet bağlantısı yok. Lütfen bağlantını kontrol et.' };
     }
     return { data: null, error: errorMessage };
   }

@@ -55,7 +55,7 @@ function ErrorFallback({ message, onRetry }: { message: string; onRetry: () => v
         </View>
         <Text style={[styles.title, { color: c.text }]}>Bir şeyler ters gitti</Text>
         <Text style={[styles.desc, { color: c.text2 }]}>
-          Üzgünüz, beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.
+          Üzgünüz, beklenmeyen bir hata oluştu. Lütfen tekrar dene.
         </Text>
         {message ? (
           <View style={[styles.errorBox, { backgroundColor: c.surfaceAlt, borderColor: c.hairline }]}>
