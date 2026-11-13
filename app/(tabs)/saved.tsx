@@ -37,6 +37,7 @@ import {
     toMatchDisplayInput,
     type DrawSnapshot,
 } from '../../lib/couponMatch';
+import { couponSavedAtMs, findDrawForCoupon } from '../../lib/couponDraw';
 import { consumeCouponsDirty } from '../../lib/couponsStore';
 import {
     featureDailyLimit,
@@ -147,6 +148,25 @@ function getScoreLabel(
   return { label: display.label, sub: display.sub, color };
 }
 
+/** Bu kadar gün içinde kaydedilmiş, kontrol edilmiş kolonlar her açılışta yeniden eşleştirilir. */
+const RECHECK_RECENT_DAYS = 14;
+
+/** Kolonu yeniden "Bekliyor" yapar (eşleşme alanlarını siler). */
+const PENDING_PATCH = {
+  matchedCount: undefined,
+  matchedNumbers: undefined,
+  matchedBonus: undefined,
+  matchedJoker: undefined,
+  jokerHitNumber: undefined,
+  matchedSuperStar: undefined,
+} satisfies Partial<Coupon>;
+
+function sameNumbers(a: number[] | undefined, b: number[] | undefined): boolean {
+  const x = a ?? [];
+  const y = b ?? [];
+  return x.length === y.length && x.every((n, i) => n === y[i]);
+}
+
 function isPendingCoupon(cp: Coupon) {
   return cp.matchedCount === undefined || cp.matchedCount === null;
 }
@@ -246,20 +266,26 @@ export default function SavedScreen() {
       }
 
       const pending = allCoupons.filter(isPendingCoupon);
-      // Eski kontrollerde joker boyası yalnız 5+1'deydi; görseli güncellemek için rematch.
-      const refreshVisual = allCoupons.filter(
-        (cp) => !isPendingCoupon(cp) && cp.game === 'Çılgın Sayısal Loto',
-      );
-      const toMatch = [...pending, ...refreshVisual];
+      const recentSince = Date.now() - RECHECK_RECENT_DAYS * 24 * 60 * 60 * 1000;
+      const refreshChecked = allCoupons.filter((cp) => {
+        if (isPendingCoupon(cp)) return false;
+        // Eski kontrollerde joker boyası yalnız 5+1'deydi; görseli güncellemek için rematch.
+        if (cp.game === 'Çılgın Sayısal Loto') return true;
+        // Eski eşleştirme kayıt gününe bakıyordu; çekilişten sonra aynı gün kaydedilen
+        // kolonlar o çekilişle kontrol edilmiş olabilir. Yakın tarihlileri yeniden eşleştir.
+        const savedAt = couponSavedAtMs(cp);
+        return savedAt !== null && savedAt >= recentSince;
+      });
+      const toMatch = [...pending, ...refreshChecked];
       if (toMatch.length === 0) return;
 
       setCoupons(allCoupons);
 
-      let oldestDateStr = '';
+      let oldestSavedAt: number | null = null;
       for (const coupon of toMatch) {
-        if (!coupon.date) continue;
-        if (!oldestDateStr || coupon.date < oldestDateStr) {
-          oldestDateStr = coupon.date;
+        const savedAt = couponSavedAtMs(coupon);
+        if (savedAt !== null && (oldestSavedAt === null || savedAt < oldestSavedAt)) {
+          oldestSavedAt = savedAt;
         }
       }
 
@@ -281,19 +307,19 @@ export default function SavedScreen() {
       >();
 
       try {
-        if (oldestDateStr) {
-          const [d, m, y] = oldestDateStr.split('.').map(Number);
-          const oldestIso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        if (oldestSavedAt !== null) {
+          // Bir gün geriden başla: UTC/Türkiye gün farkı hiçbir çekilişi dışarıda bırakmasın.
+          const oldestIso = new Date(oldestSavedAt - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
           const gameNames = [...new Set(toMatch.map((cp) => cp.game))];
-          const { data: allDraws } = await supabase
+          const { data: allDraws, error: drawsError } = await supabase
             .from('draws')
             .select('game, numbers, bonus, superstar, draw_date, draw_no, draw_date_parsed')
             .in('game', gameNames)
             .gte('draw_date_parsed', oldestIso)
             .order('draw_date_parsed', { ascending: true });
 
-          if (allDraws && allDraws.length > 0) {
+          if (!drawsError && allDraws) {
             const drawsByGame = new Map<string, typeof allDraws>();
             for (const draw of allDraws) {
               const list = drawsByGame.get(draw.game);
@@ -302,17 +328,17 @@ export default function SavedScreen() {
             }
 
             for (const coupon of toMatch) {
-              const relevantDraws = drawsByGame.get(coupon.game);
-              if (!relevantDraws || relevantDraws.length === 0) continue;
+              const gameDef = getGameByName(coupon.game);
+              const savedAt = couponSavedAtMs(coupon);
+              if (!gameDef || savedAt === null) continue;
 
-              const couponIso = coupon.timestamp ? coupon.timestamp.split('T')[0] : oldestIso;
+              const firstDrawAfter = findDrawForCoupon(savedAt, drawsByGame.get(coupon.game) ?? [], gameDef);
 
-              const firstDrawAfter = relevantDraws.find((draw) => {
-                const drawIso = draw.draw_date_parsed ? draw.draw_date_parsed.substring(0, 10) : '';
-                return drawIso >= couponIso;
-              });
-
-              if (!firstDrawAfter) continue;
+              if (!firstDrawAfter) {
+                // Kayıttan sonra henüz çekiliş yok: yanlışlıkla kontrol edilmişse "Bekliyor"a döndür.
+                if (!isPendingCoupon(coupon)) patches.set(coupon.id, PENDING_PATCH);
+                continue;
+              }
 
               const draw: DrawSnapshot = {
                 numbers: firstDrawAfter.numbers,
@@ -345,7 +371,10 @@ export default function SavedScreen() {
                 !wasPending &&
                 coupon.jokerHitNumber === nextPatch.jokerHitNumber &&
                 !!coupon.matchedJoker === nextPatch.matchedJoker &&
-                coupon.matchedCount === nextPatch.matchedCount
+                coupon.matchedCount === nextPatch.matchedCount &&
+                sameNumbers(coupon.matchedNumbers, nextPatch.matchedNumbers) &&
+                sameNumbers(coupon.matchedBonus, nextPatch.matchedBonus) &&
+                !!coupon.matchedSuperStar === !!nextPatch.matchedSuperStar
               ) {
                 continue;
               }
