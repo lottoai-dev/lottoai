@@ -37,7 +37,7 @@ import {
     toMatchDisplayInput,
     type DrawSnapshot,
 } from '../../lib/couponMatch';
-import { couponSavedAtMs, findDrawForCoupon } from '../../lib/couponDraw';
+import { couponSavedAtMs, findDrawForCoupon, pendingDrawLabel } from '../../lib/couponDraw';
 import { consumeCouponsDirty } from '../../lib/couponsStore';
 import {
     featureDailyLimit,
@@ -911,9 +911,11 @@ const CouponTicket = React.memo(function CouponTicket({
   historyLoading?: boolean;
 }) {
   const c = theme.colors;
-  const id = getGameByName(coupon.game)?.id ?? 'cilgin';
+  const gameDef = getGameByName(coupon.game);
+  const id = gameDef?.id ?? 'cilgin';
   const mainColor = getGameAccentColor(id);
   const isChecked = !isPendingCoupon(coupon);
+  const waitingFor = isChecked ? null : pendingDrawLabel(coupon, gameDef, Date.now());
   const score = isChecked ? getScoreLabel(coupon, c) : null;
 
   const matchedMainSet = useMemo(
@@ -937,6 +939,11 @@ const CouponTicket = React.memo(function CouponTicket({
             <Text style={s.ticketDate}>
               {coupon.date} · #{number}
             </Text>
+            {waitingFor ? (
+              <Text style={s.ticketWaiting} numberOfLines={1}>
+                {waitingFor}
+              </Text>
+            ) : null}
           </View>
           {isChecked ? (
             <Pressable
@@ -1063,6 +1070,7 @@ function makeStyles(theme: AppTheme) {
     },
     ticketGame: { ...ty.h3 },
     ticketDate: { ...ty.caption, color: c.text3, marginTop: 2 },
+    ticketWaiting: { ...ty.caption, color: c.text2, marginTop: 2 },
     scorePill: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: radius.pill, flexShrink: 0 },
     scorePillText: { ...ty.caption, fontFamily: theme.font.bold },
     pendingPill: {

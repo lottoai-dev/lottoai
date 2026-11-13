@@ -51,3 +51,54 @@ export function findDrawForCoupon<D extends { draw_date_parsed?: string | null }
   }
   return null;
 }
+
+export type DrawSchedule = DrawTime & { drawDays: number[] };
+
+/**
+ * Takvime göre kayıttan sonraki ilk çekilişin anı (ms). Tabloya henüz
+ * düşmemiş çekilişler için kullanılır; özel/ertelenmiş çekilişleri bilmez.
+ */
+export function nextScheduledDrawMs(savedAtMs: number, schedule: DrawSchedule): number | null {
+  if (!schedule.drawDays.length) return null;
+  // Türkiye takvim gününü bulmak için anı UTC+3'e kaydırıp UTC alanlarını okuyoruz.
+  const tr = new Date(savedAtMs + TURKEY_UTC_OFFSET_HOURS * 3600_000);
+  const y = tr.getUTCFullYear();
+  const m = tr.getUTCMonth();
+  const d = tr.getUTCDate();
+  for (let k = 0; k <= 7; k++) {
+    const weekday = new Date(Date.UTC(y, m, d + k)).getUTCDay();
+    if (!schedule.drawDays.includes(weekday)) continue;
+    const at = Date.UTC(y, m, d + k, schedule.drawHour - TURKEY_UTC_OFFSET_HOURS, schedule.drawMinute);
+    if (at > savedAtMs) return at;
+  }
+  return null;
+}
+
+const MONTHS_TR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const DAYS_TR = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+
+/** Örn. "14 Kas Cmt 21:30" (Türkiye saati). */
+export function formatDrawMoment(ms: number, withTime = true): string {
+  const tr = new Date(ms + TURKEY_UTC_OFFSET_HOURS * 3600_000);
+  const base = `${tr.getUTCDate()} ${MONTHS_TR[tr.getUTCMonth()]} ${DAYS_TR[tr.getUTCDay()]}`;
+  if (!withTime) return base;
+  const hh = String(tr.getUTCHours()).padStart(2, '0');
+  const mm = String(tr.getUTCMinutes()).padStart(2, '0');
+  return `${base} ${hh}:${mm}`;
+}
+
+/** Bekleyen kolon için kısa açıklama; hesaplanamazsa null. */
+export function pendingDrawLabel(
+  coupon: { timestamp?: string; date?: string },
+  schedule: DrawSchedule | undefined,
+  nowMs: number,
+): string | null {
+  if (!schedule) return null;
+  const savedAt = couponSavedAtMs(coupon);
+  if (savedAt === null) return null;
+  const at = nextScheduledDrawMs(savedAt, schedule);
+  if (at === null) return null;
+  return at > nowMs
+    ? `${formatDrawMoment(at)} çekilişi`
+    : `${formatDrawMoment(at, false)} çekilişi · sonuç bekleniyor`;
+}
