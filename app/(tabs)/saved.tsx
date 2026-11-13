@@ -22,7 +22,7 @@ import { AppButton } from '../../components/ui/app-button';
 import { NumberBall } from '../../components/ui/number-ball';
 import { Segmented } from '../../components/ui/segmented';
 import { EmptyState, LoadingState } from '../../components/ui/states';
-import { PressableScale, Surface } from '../../components/ui/surface';
+import { PressableScale } from '../../components/ui/surface';
 import { STORAGE_KEYS } from '../../constants/storage-keys';
 import { AppTheme } from '../../constants/theme';
 import { useAlert } from '../../contexts/AlertContext';
@@ -30,7 +30,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import { usePro } from '../../contexts/ProContext';
 import CouponHistory from '../../lib/CouponHistory';
 import {
-    formatMatchCategory,
     getCouponRank,
     getMatchDisplay,
     matchCouponToDraw,
@@ -438,24 +437,6 @@ export default function SavedScreen() {
     }
     return map;
   }, [coupons, totalCoupons, visibleIdSet]);
-  const bestResultCoupon = useMemo(() => {
-    let best: Coupon | null = null;
-    let bestRank = -1;
-    for (const cp of coupons) {
-      if (isPendingCoupon(cp)) continue;
-      const rank = getCouponRank(cp);
-      if (rank > bestRank) {
-        bestRank = rank;
-        best = cp;
-      }
-    }
-    return best;
-  }, [coupons]);
-
-  const bestResultLabel = bestResultCoupon
-    ? formatMatchCategory(toMatchDisplayInput(bestResultCoupon))
-    : '—';
-
   const pendingCount = useMemo(() => coupons.filter(isPendingCoupon).length, [coupons]);
   const checkedCount = coupons.length - pendingCount;
 
@@ -634,23 +615,6 @@ export default function SavedScreen() {
           </View>
         ) : (
           <>
-            <View style={s.statsRow}>
-              <Surface style={s.statCard}>
-                <View style={[s.statIcon, { backgroundColor: c.brandSoft }]}>
-                  <TicketIcon color={c.brand} size={19} />
-                </View>
-                <Text style={s.statValue}>{coupons.length}</Text>
-                <Text style={s.statLabel}>Toplam kolon</Text>
-              </Surface>
-              <Surface style={s.statCard}>
-                <View style={[s.statIcon, { backgroundColor: c.surfaceAlt }]}>
-                  <TrophyIcon color={c.text2} size={19} />
-                </View>
-                <Text style={s.statValue}>{bestResultLabel}</Text>
-                <Text style={s.statLabel}>En iyi sonuç</Text>
-              </Surface>
-            </View>
-
             <Segmented options={filterOptions} value={filterStatus} onChange={handleFilterChange} />
 
             <View style={s.topRow}>
@@ -992,26 +956,6 @@ function makeStyles(theme: AppTheme) {
     header: { paddingHorizontal: spacing.xl, paddingTop: 4, paddingBottom: 14 },
     title: { ...ty.h1, color: c.text },
     subtitle: { ...ty.bodyMedium, color: c.text2, marginTop: 3 },
-
-    statsRow: { flexDirection: 'row', gap: 12, marginHorizontal: spacing.xl, marginBottom: spacing.lg },
-    statCard: { flex: 1, padding: 14, borderRadius: radius.xl },
-    statIcon: {
-      width: 36,
-      height: 36,
-      borderRadius: 12,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginBottom: 12,
-    },
-    statValue: {
-      fontFamily: theme.font.extrabold,
-      fontSize: 20,
-      lineHeight: 25,
-      letterSpacing: -0.3,
-      color: c.text,
-      fontVariant: ['tabular-nums'],
-    },
-    statLabel: { ...ty.caption, color: c.text3, marginTop: 2 },
 
     topRow: {
       flexDirection: 'row',

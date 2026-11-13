@@ -33,9 +33,7 @@ import {
     SearchIcon,
     ShieldIcon,
     StatsIcon,
-    TicketIcon,
     TrashIcon,
-    TrophyIcon,
 } from '../../lib/icons';
 import { useTheme } from '../../lib/theme';
 
@@ -68,21 +66,12 @@ export default function ProfileScreen() {
   const [name, setName] = useState('');
   const [editing, setEditing] = useState(false);
   const [tempName, setTempName] = useState('');
-  const [totalCoupons, setTotalCoupons] = useState(0);
-  const [bestResult, setBestResult] = useState(0);
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
 
   const loadData = async () => {
     try {
       const savedName = await AsyncStorage.getItem(STORAGE_KEYS.USER_NAME);
       if (savedName) setName(savedName);
-
-      const couponsData = await AsyncStorage.getItem(STORAGE_KEYS.SAVED_COUPONS);
-      if (couponsData) {
-        const coupons = JSON.parse(couponsData);
-        setTotalCoupons(coupons.length);
-        setBestResult(coupons.reduce((max: number, cp: any) => Math.max(max, cp.matchedCount || 0), 0));
-      }
 
       const notifData = await AsyncStorage.getItem(STORAGE_KEYS.NOTIFICATION_SETTINGS);
       if (notifData) {
@@ -138,8 +127,6 @@ export default function ProfileScreen() {
               return;
             }
             clearBildirimler();
-            setTotalCoupons(0);
-            setBestResult(0);
             setName('');
             setNotificationsEnabled(false);
             setEditing(false);
@@ -250,23 +237,6 @@ export default function ProfileScreen() {
             )}
           </View>
         </Surface>
-
-        <View style={s.statsRow}>
-          <Surface style={s.statCard}>
-            <View style={[s.statIcon, { backgroundColor: c.brandSoft }]}>
-              <TicketIcon color={c.brand} size={19} />
-            </View>
-            <Text style={s.statValue}>{totalCoupons}</Text>
-            <Text style={s.statLabel}>Kolon</Text>
-          </Surface>
-          <Surface style={s.statCard}>
-            <View style={[s.statIcon, { backgroundColor: c.surfaceAlt }]}>
-              <TrophyIcon color={c.text2} size={19} />
-            </View>
-            <Text style={s.statValue}>{bestResult}</Text>
-            <Text style={s.statLabel}>En çok tutan</Text>
-          </Surface>
-        </View>
 
         <Surface style={s.card}>
           <View style={[s.panelAccent, { backgroundColor: c.brand }]} />
@@ -415,12 +385,6 @@ function makeStyles(theme: AppTheme) {
       paddingHorizontal: 12, fontFamily: theme.font.semibold, fontSize: 16,
     },
     editBtn: { width: 42, height: 42, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
-
-    statsRow: { flexDirection: 'row', gap: 12, marginHorizontal: spacing.xl, marginBottom: spacing.md },
-    statCard: { flex: 1, padding: 14, borderRadius: radius.xl },
-    statIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-    statValue: { fontFamily: theme.font.bold, fontSize: 20, lineHeight: 25, letterSpacing: -0.3, color: c.text, fontVariant: ['tabular-nums'] },
-    statLabel: { ...ty.caption, color: c.text3, marginTop: 2 },
 
     card: { marginHorizontal: spacing.xl, marginBottom: spacing.md, paddingHorizontal: spacing.lg, paddingLeft: spacing.lg + 4, paddingVertical: 16, overflow: 'hidden' },
     cardLabel: { ...ty.micro, color: c.text3, marginBottom: 10 },
