@@ -30,7 +30,6 @@ import { useAlert } from '../contexts/AlertContext';
 import { useAuth } from '../contexts/AuthContext';
 import { usePro } from '../contexts/ProContext';
 import { mainBallLayout } from '../lib/ballLayout';
-import { markCouponsDirty } from '../lib/couponsStore';
 import { GameEmblem } from '../lib/emblems';
 import {
   featureDailyLimit,
@@ -53,8 +52,9 @@ import {
 } from '../lib/icons';
 import { generateLotaCoupon, LotaGenerateError } from '../lib/lotaGenerate';
 import { recordGoodMoment } from '../lib/review-prompt';
-import { buildSavedCoupon, isDuplicateCoupon, loadSavedCoupons, persistSavedCoupon } from '../lib/saveCoupon';
+import { persistSavedCoupons } from '../lib/saveCoupon';
 import { useTheme } from '../lib/theme';
+import { useCouponSaver } from '../lib/useCouponSaver';
 
 type HistoryEntry = {
   game: string;
@@ -76,7 +76,7 @@ export default function AiStudioScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const c = theme.colors;
   const s = useMemo(() => makeStyles(theme), [theme]);
-  const { showAlert } = useAlert();
+  const { showAlert, showToast } = useAlert();
   const { user } = useAuth();
   const { isPro } = usePro();
 
@@ -87,14 +87,13 @@ export default function AiStudioScreen() {
   const [lotaComment, setLotaComment] = useState('');
   const [genId, setGenId] = useState(0);
   const [generating, setGenerating] = useState(false);
-  const [savingCoupon, setSavingCoupon] = useState(false);
+  const { saving: savingCoupon, saveOne, isSaved, notifyBulkSaved } = useCouponSaver();
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [historyModal, setHistoryModal] = useState(false);
   const [savingAll, setSavingAll] = useState(false);
   const [quotaCardVisible, setQuotaCardVisible] = useState(false);
   const [checkingQuota, setCheckingQuota] = useState(false);
   const generatingRef = useRef(false);
-  const savingCouponRef = useRef(false);
 
   const mainColor = getGameAccentColor(selectedGame.id);
   const ballLayout = useMemo(
@@ -262,7 +261,7 @@ export default function AiStudioScreen() {
               await AsyncStorage.setItem(STORAGE_KEYS.AI_GENERATION_HISTORY, JSON.stringify(updated));
             }
             setHistoryModal(false);
-            showAlert('Temizlendi', `${selectedGame.name} Lota geçmişi temizlendi.`);
+            showToast(`${selectedGame.name} Lota geçmişi temizlendi.`);
           },
         },
       ],
@@ -278,23 +277,14 @@ export default function AiStudioScreen() {
     }
     setSavingAll(true);
     try {
-      const coupons = await loadSavedCoupons();
-      let savedCount = 0;
-      for (const entry of currentGameHistory) {
-        const couponEntry = {
+      const savedCount = await persistSavedCoupons(
+        currentGameHistory.map((entry) => ({
           game: entry.game,
           numbers: entry.numbers,
           bonus: entry.bonus,
           superStar: entry.superStar ?? null,
-        };
-        if (isDuplicateCoupon(coupons, couponEntry)) continue;
-        coupons.unshift(buildSavedCoupon(couponEntry, savedCount));
-        savedCount++;
-      }
-      if (savedCount > 0) {
-        await AsyncStorage.setItem(STORAGE_KEYS.SAVED_COUPONS, JSON.stringify(coupons));
-        markCouponsDirty();
-      }
+        })),
+      );
       const updatedHistory = history.filter((h) => h.gameId !== selectedGame.id);
       setHistory(updatedHistory);
       if (updatedHistory.length === 0) {
@@ -303,14 +293,7 @@ export default function AiStudioScreen() {
         await AsyncStorage.setItem(STORAGE_KEYS.AI_GENERATION_HISTORY, JSON.stringify(updatedHistory));
       }
       setHistoryModal(false);
-      if (savedCount > 0) {
-        showAlert('Kaydedildi', `${savedCount} kolon Kolonlarım'a eklendi.`, [
-          { text: 'Tamam' },
-          { text: 'Kolonlarıma git', onPress: () => router.push('/(tabs)/saved') },
-        ]);
-      } else {
-        showAlert('Bilgi', 'Geçmişteki tüm kolonlar zaten kayıtlı. Liste temizlendi.');
-      }
+      notifyBulkSaved(savedCount);
     } catch {
       showAlert('Hata', 'Kolonlar kaydedilemedi.');
     } finally {
@@ -318,71 +301,16 @@ export default function AiStudioScreen() {
     }
   };
 
-  const handleSave = async () => {
-    if (savingCouponRef.current || savingCoupon) return;
+  const currentEntry =
+    generatedNumbers.length > 0
+      ? { game: selectedGame.name, numbers: generatedNumbers, bonus: bonusNumbers, superStar: superStarNumber }
+      : null;
+  const currentSaved = isSaved(currentEntry);
+
+  const handleSave = () => {
+    if (!currentEntry || savingCoupon || currentSaved) return;
     softHaptic();
-    if (generatedNumbers.length === 0) {
-      showAlert('Uyarı', 'Önce bir kolon üret.');
-      return;
-    }
-    if (!user) {
-      router.push('/login' as any);
-      return;
-    }
-
-    savingCouponRef.current = true;
-    setSavingCoupon(true);
-    const entry = {
-      game: selectedGame.name,
-      numbers: generatedNumbers,
-      bonus: bonusNumbers,
-      superStar: superStarNumber,
-    };
-
-    try {
-      const coupons = await loadSavedCoupons();
-      const persist = async () => {
-        await persistSavedCoupon(entry);
-        showAlert('Kaydedildi', "Kolonun Kolonlarım'a eklendi.", [
-          { text: 'Tamam' },
-          { text: 'Kolonlarıma git', onPress: () => router.push('/(tabs)/saved') },
-        ]);
-      };
-
-      if (isDuplicateCoupon(coupons, entry)) {
-        showAlert(
-          'Aynı kolon zaten kayıtlı',
-          'Bu kombinasyon daha önce kaydedilmiş. Yine de kaydetmek ister misin?',
-          [
-            { text: 'Vazgeç', style: 'cancel' },
-            {
-              text: 'Yine de kaydet',
-              onPress: async () => {
-                if (savingCouponRef.current) return;
-                savingCouponRef.current = true;
-                setSavingCoupon(true);
-                try {
-                  await persist();
-                } catch {
-                  showAlert('Hata', 'Kolon kaydedilemedi.');
-                } finally {
-                  savingCouponRef.current = false;
-                  setSavingCoupon(false);
-                }
-              },
-            },
-          ],
-        );
-        return;
-      }
-
-      await persist();
-    } catch {
-      showAlert('Hata', 'Kolon kaydedilemedi.');
-    } finally {
-      savingCouponRef.current = false;
-      setSavingCoupon(false);
-    }
+    void saveOne(currentEntry);
   };
 
   return (
@@ -545,11 +473,13 @@ export default function AiStudioScreen() {
         {hasResult ? (
           <AppButton
             haptic={false}
-            label={savingCoupon ? 'Kaydediliyor…' : 'Kolonu kaydet'}
+            label={savingCoupon ? 'Kaydediliyor…' : currentSaved ? 'Kaydedildi' : 'Kolonu kaydet'}
             onPress={handleSave}
-            disabled={savingCoupon || generating}
+            disabled={savingCoupon || generating || currentSaved}
             loading={savingCoupon}
-            iconLeft={(color, size) => <BookmarkIcon color={color} size={size} />}
+            iconLeft={(color, size) =>
+              currentSaved ? <CheckIcon color={color} size={size} /> : <BookmarkIcon color={color} size={size} />
+            }
             fullWidth={false}
             style={s.saveBtn}
           />

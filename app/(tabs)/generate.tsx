@@ -28,7 +28,8 @@ import { useAlert } from '../../contexts/AlertContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePro } from '../../contexts/ProContext';
 import { mainBallLayout } from '../../lib/ballLayout';
-import { markCouponsDirty } from '../../lib/couponsStore';
+import { persistSavedCoupons } from '../../lib/saveCoupon';
+import { useCouponSaver } from '../../lib/useCouponSaver';
 import { GameEmblem } from '../../lib/emblems';
 import {
     featureDailyLimit,
@@ -261,7 +262,7 @@ export default function GenerateScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const c = theme.colors;
   const s = useMemo(() => makeStyles(theme), [theme]);
-  const { showAlert } = useAlert();
+  const { showAlert, showToast } = useAlert();
   const { user } = useAuth();
   const { isPro } = usePro();
 
@@ -284,8 +285,7 @@ export default function GenerateScreen() {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [historyModal, setHistoryModal] = useState(false);
   const [savingAll, setSavingAll] = useState(false);
-  const [savingCoupon, setSavingCoupon] = useState(false);
-  const savingCouponRef = useRef(false);
+  const { saving: savingCoupon, saveOne, isSaved, notifyBulkSaved } = useCouponSaver();
   // Filtreli kolon üretimi günlük ücretsiz hakkı doldurduğunda bu kart
   // açılır: kullanıcı Pro'ya geçebilir ya da filtresiz üretime devam eder.
   const [quotaCardVisible, setQuotaCardVisible] = useState(false);
@@ -534,69 +534,30 @@ export default function GenerateScreen() {
               await AsyncStorage.setItem(STORAGE_KEYS.GENERATION_HISTORY, JSON.stringify(updated));
             }
             setHistoryModal(false);
-            showAlert('Temizlendi', `${selectedGame.name} geçmişi temizlendi.`);
+            showToast(`${selectedGame.name} geçmişi temizlendi.`);
           },
         },
       ]
     );
   };
 
-  const buildCoupon = (
-    entry: { game: string; numbers: number[]; bonus: number[]; superStar?: number | null },
-    idOffset = 0
-  ) => ({
-    id: Date.now() + idOffset,
-    game: entry.game,
-    icon: GAMES.find((g) => g.name === entry.game)?.icon || '',
-    color: getGameAccentColor(GAMES.find((g) => g.name === entry.game)?.id ?? 'cilgin'),
-    numbers: entry.numbers,
-    bonus: entry.bonus,
-    superStar: entry.superStar ?? null,
-    date: new Date().toLocaleDateString('tr-TR'),
-    timestamp: new Date().toISOString(),
-    matchedCount: undefined,
-  });
-
-  const isDup = (
-    coupons: any[],
-    entry: { game: string; numbers: number[]; bonus: number[]; superStar?: number | null }
-  ) =>
-    coupons.some((cp: any) => {
-      if (cp.game !== entry.game) return false;
-      const sameNumbers =
-        cp.numbers.length === entry.numbers.length &&
-        cp.numbers.every((n: number) => entry.numbers.includes(n));
-      if (!sameNumbers) return false;
-      const sameBonus =
-        entry.bonus.length === 0 && (!cp.bonus || cp.bonus.length === 0)
-          ? true
-          : cp.bonus?.length === entry.bonus.length &&
-            cp.bonus.every((n: number) => entry.bonus.includes(n));
-      if (!sameBonus) return false;
-      return (entry.superStar ?? null) === (cp.superStar ?? null);
-    });
-
-    const handleSaveAllHistory = async () => {
-      softHaptic();
-      if (!user) {
-        setHistoryModal(false);
-        router.push('/login' as any);
-        return;
-      }
-      setSavingAll(true);
-      try {
-      const existing = await AsyncStorage.getItem(STORAGE_KEYS.SAVED_COUPONS);
-      const coupons = existing ? JSON.parse(existing) : [];
-      let savedCount = 0;
-      for (const entry of currentGameHistory) {
-        if (isDup(coupons, entry)) continue;
-        coupons.unshift(buildCoupon(entry, savedCount));
-        savedCount++;
-      }
-      if (savedCount > 0) {
-        await AsyncStorage.setItem(STORAGE_KEYS.SAVED_COUPONS, JSON.stringify(coupons));
-        markCouponsDirty();
-      }
+  const handleSaveAllHistory = async () => {
+    softHaptic();
+    if (!user) {
+      setHistoryModal(false);
+      router.push('/login' as any);
+      return;
+    }
+    setSavingAll(true);
+    try {
+      const savedCount = await persistSavedCoupons(
+        currentGameHistory.map((entry) => ({
+          game: entry.game,
+          numbers: entry.numbers,
+          bonus: entry.bonus,
+          superStar: entry.superStar ?? null,
+        })),
+      );
       const updatedHistory = history.filter((h) => h.gameId !== selectedGame.id);
       setHistory(updatedHistory);
       if (updatedHistory.length === 0) {
@@ -605,17 +566,7 @@ export default function GenerateScreen() {
         await AsyncStorage.setItem(STORAGE_KEYS.GENERATION_HISTORY, JSON.stringify(updatedHistory));
       }
       setHistoryModal(false);
-      if (savedCount > 0) {
-        showAlert('Kaydedildi', `${savedCount} kolon Kolonlarım'a eklendi.`, [
-          { text: 'Tamam' },
-          {
-            text: 'Kolonlarıma git',
-            onPress: () => router.push('/(tabs)/saved'),
-          },
-        ]);
-      } else {
-        showAlert('Bilgi', 'Geçmişteki tüm kolonlar zaten kayıtlı. Liste temizlendi.');
-      }
+      notifyBulkSaved(savedCount);
     } catch {
       showAlert('Hata', 'Kolonlar kaydedilemedi.');
     } finally {
@@ -623,70 +574,16 @@ export default function GenerateScreen() {
     }
   };
 
-  const handleSave = async () => {
-    if (savingCouponRef.current || savingCoupon) return;
+  const currentEntry =
+    generatedNumbers.length > 0
+      ? { game: selectedGame.name, numbers: generatedNumbers, bonus: bonusNumbers, superStar: superStarNumber }
+      : null;
+  const currentSaved = isSaved(currentEntry);
+
+  const handleSave = () => {
+    if (!currentEntry || savingCoupon || currentSaved) return;
     softHaptic();
-    if (generatedNumbers.length === 0) {
-      showAlert('Uyarı', 'Önce bir kolon üret.');
-      return;
-    }
-    if (!user) {
-      router.push('/login' as any);
-      return;
-    }
-    savingCouponRef.current = true;
-    setSavingCoupon(true);
-    const entry = {
-      game: selectedGame.name,
-      numbers: generatedNumbers,
-      bonus: bonusNumbers,
-      superStar: superStarNumber,
-    };
-    try {
-      const existing = await AsyncStorage.getItem(STORAGE_KEYS.SAVED_COUPONS);
-      const coupons = existing ? JSON.parse(existing) : [];
-      const persist = async () => {
-        coupons.unshift(buildCoupon(entry));
-        await AsyncStorage.setItem(STORAGE_KEYS.SAVED_COUPONS, JSON.stringify(coupons));
-        markCouponsDirty();
-        showAlert('Kaydedildi', "Kolonun Kolonlarım'a eklendi.", [
-          { text: 'Tamam' },
-          { text: 'Kolonlarıma git', onPress: () => router.push('/(tabs)/saved') },
-        ]);
-      };
-      if (isDup(coupons, entry)) {
-        showAlert(
-          'Aynı kolon zaten kayıtlı',
-          'Bu kombinasyon daha önce kaydedilmiş. Yine de kaydetmek ister misin?',
-          [
-            { text: 'Vazgeç', style: 'cancel' },
-            {
-              text: 'Yine de kaydet',
-              onPress: async () => {
-                if (savingCouponRef.current) return;
-                savingCouponRef.current = true;
-                setSavingCoupon(true);
-                try {
-                  await persist();
-                } catch {
-                  showAlert('Hata', 'Kolon kaydedilemedi.');
-                } finally {
-                  savingCouponRef.current = false;
-                  setSavingCoupon(false);
-                }
-              },
-            },
-          ]
-        );
-        return;
-      }
-      await persist();
-    } catch {
-      showAlert('Hata', 'Kolon kaydedilemedi.');
-    } finally {
-      savingCouponRef.current = false;
-      setSavingCoupon(false);
-    }
+    void saveOne(currentEntry);
   };
 
   const inputStyle = [s.input, { backgroundColor: c.surfaceAlt, color: c.text }];
@@ -850,11 +747,13 @@ export default function GenerateScreen() {
         {generatedNumbers.length > 0 ? (
           <AppButton
             haptic={false}
-            label={savingCoupon ? 'Kaydediliyor…' : 'Kolonu kaydet'}
+            label={savingCoupon ? 'Kaydediliyor…' : currentSaved ? 'Kaydedildi' : 'Kolonu kaydet'}
             onPress={handleSave}
-            disabled={savingCoupon}
+            disabled={savingCoupon || currentSaved}
             loading={savingCoupon}
-            iconLeft={(color, size) => <BookmarkIcon color={color} size={size} />}
+            iconLeft={(color, size) =>
+              currentSaved ? <CheckIcon color={color} size={size} /> : <BookmarkIcon color={color} size={size} />
+            }
             fullWidth={false}
             style={s.saveBtn}
           />

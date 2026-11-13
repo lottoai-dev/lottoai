@@ -1,6 +1,7 @@
 // contexts/AlertContext.tsx
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppAlert, type AlertButton } from '../components/ui/app-alert';
+import { AppToast, type ToastOptions } from '../components/ui/app-toast';
 
 type AlertOptions = {
   title: string;
@@ -10,6 +11,8 @@ type AlertOptions = {
 
 type AlertContextType = {
   showAlert: (title: string, message?: string, buttons?: AlertButton[]) => void;
+  /** Kısa, kendiliğinden kaybolan bildirim (onay gerektirmeyen durumlar için). */
+  showToast: (message: string, action?: ToastOptions['action']) => void;
 };
 
 const AlertContext = createContext<AlertContextType | null>(null);
@@ -19,6 +22,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
   const [options, setOptions] = useState<AlertOptions>({ title: '', buttons: [] });
   const visibleRef = useRef(false);
   const pendingAlert = useRef<AlertOptions | null>(null);
+  const [toast, setToast] = useState<(ToastOptions & { key: number }) | null>(null);
 
   useEffect(() => {
     visibleRef.current = visible;
@@ -41,6 +45,12 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
     setVisible(false);
   }, []);
 
+  const showToast = useCallback((message: string, action?: ToastOptions['action']) => {
+    setToast({ message, action, key: Date.now() });
+  }, []);
+
+  const hideToast = useCallback(() => setToast(null), []);
+
   useEffect(() => {
     if (visible || !pendingAlert.current) return;
 
@@ -56,8 +66,9 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
   }, [visible]);
 
   return (
-    <AlertContext.Provider value={{ showAlert }}>
+    <AlertContext.Provider value={{ showAlert, showToast }}>
       {children}
+      <AppToast toast={toast} onHide={hideToast} />
       <AppAlert
         visible={visible}
         title={options.title}

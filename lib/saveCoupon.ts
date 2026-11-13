@@ -55,3 +55,23 @@ export async function persistSavedCoupon(entry: CouponEntry): Promise<void> {
   await AsyncStorage.setItem(STORAGE_KEYS.SAVED_COUPONS, JSON.stringify(coupons));
   markCouponsDirty();
 }
+
+/** Birden çok kolonu kaydeder, zaten kayıtlı olanları atlar. Eklenen sayıyı döndürür. */
+export async function persistSavedCoupons(entries: CouponEntry[]): Promise<number> {
+  const coupons = await loadSavedCoupons();
+  let savedCount = 0;
+  for (const entry of entries) {
+    if (isDuplicateCoupon(coupons, entry)) continue;
+    coupons.unshift(buildSavedCoupon(entry, savedCount));
+    savedCount++;
+  }
+  if (savedCount > 0) {
+    await AsyncStorage.setItem(STORAGE_KEYS.SAVED_COUPONS, JSON.stringify(coupons));
+    markCouponsDirty();
+  }
+  return savedCount;
+}
+
+export function couponEntryKey(entry: CouponEntry): string {
+  return `${entry.game}|${entry.numbers.join(',')}|${entry.bonus.join(',')}|${entry.superStar ?? ''}`;
+}
