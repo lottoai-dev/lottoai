@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     ActivityIndicator,
+    AppState,
     Modal,
     Platform,
     Pressable,
@@ -47,6 +48,7 @@ import {
 } from '../../lib/featureQuota';
 import { GameEmblem } from '../../lib/emblems';
 import { getGameAccentColor, getGameByName } from '../../lib/games';
+import { promptIfWinPending, recordWinMoment } from '../../lib/review-prompt';
 import { CloseIcon, LotaMark, ShareIcon, StatsIcon, TicketIcon, TrashIcon, TrophyIcon } from '../../lib/icons';
 import { supabase } from '../../lib/supabase';
 import { useTheme } from '../../lib/theme';
@@ -178,6 +180,33 @@ export default function SavedScreen() {
   const hasLoadedRef = useRef(false);
   const autoCheckInFlightRef = useRef(false);
   const autoCheckRef = useRef<(showNotification?: boolean) => Promise<void>>(async () => {});
+  const isFocusedRef = useRef(false);
+  const winPromptTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /** Değerlendirme istemi, kullanıcı ikramiyeli kolonu ekranda gördükten kısa süre sonra açılır. */
+  const scheduleWinPrompt = useCallback(() => {
+    if (winPromptTimerRef.current) clearTimeout(winPromptTimerRef.current);
+    winPromptTimerRef.current = setTimeout(() => {
+      winPromptTimerRef.current = null;
+      if (isFocusedRef.current && AppState.currentState === 'active') {
+        void promptIfWinPending();
+      }
+    }, 1500);
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      isFocusedRef.current = true;
+      scheduleWinPrompt();
+      return () => {
+        isFocusedRef.current = false;
+        if (winPromptTimerRef.current) {
+          clearTimeout(winPromptTimerRef.current);
+          winPromptTimerRef.current = null;
+        }
+      };
+    }, [scheduleWinPrompt]),
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -237,6 +266,7 @@ export default function SavedScreen() {
       let newlyCheckedCount = 0;
       let bestNewRank = 0;
       let bestNewLabel = '';
+      let newPrizeFound = false;
       const patches = new Map<
         number,
         Pick<
@@ -323,6 +353,18 @@ export default function SavedScreen() {
               patches.set(coupon.id, nextPatch);
               if (wasPending) {
                 newlyCheckedCount++;
+                if (
+                  getMatchDisplay({
+                    game: coupon.game,
+                    mainMatchCount: match.mainMatchCount,
+                    matchedJoker: match.matchedJoker,
+                    matchedSuperStar: match.matchedSuperStar,
+                    matchedBonusCount: match.matchedBonus.length,
+                    playedSuperStar: coupon.superStar != null,
+                  }).hasPrize
+                ) {
+                  newPrizeFound = true;
+                }
                 if (match.rank > bestNewRank) {
                   bestNewRank = match.rank;
                   bestNewLabel = getMatchDisplay({
@@ -353,6 +395,12 @@ export default function SavedScreen() {
       setCoupons(updated);
       await AsyncStorage.setItem(STORAGE_KEYS.SAVED_COUPONS, JSON.stringify(updated));
 
+      if (newPrizeFound) {
+        await recordWinMoment();
+        // Ekran açıksa sonucu görüyor; değilse Kolonlarım'a gelince açılır.
+        if (isFocusedRef.current) scheduleWinPrompt();
+      }
+
       if (showNotification && newlyCheckedCount > 0) {
         const gameList = [...new Set(pending.map((cp) => cp.game))].join(', ');
         const body = `${newlyCheckedCount} kolonun kontrol edildi${bestNewRank > 0 ? `, en iyi: ${bestNewLabel}` : ''}.`;
@@ -369,7 +417,7 @@ export default function SavedScreen() {
     } finally {
       autoCheckInFlightRef.current = false;
     }
-  }, []);
+  }, [scheduleWinPrompt]);
 
   useEffect(() => {
     autoCheckRef.current = autoCheckAllPending;
