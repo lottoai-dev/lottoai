@@ -3,7 +3,8 @@
 export type DrawSnapshot = {
   numbers: string;
   bonus: string;
-  superstar?: number | null;
+  /** Tabloda metin sütunu: "32" gelir; "0" = o çekilişte SüperStar verisi yok. */
+  superstar?: number | string | null;
   draw_date?: string;
   draw_no?: string;
 };
@@ -68,6 +69,13 @@ export function parseDrawNumbers(str: string): number[] {
   return str.split(' - ').map((n) => parseInt(n.trim(), 10)).filter((n) => !isNaN(n));
 }
 
+/** SüperStar'ı sayıya çevirir; boş, 0 ya da geçersizse null. */
+export function parseSuperStar(value: number | string | null | undefined): number | null {
+  if (value == null) return null;
+  const n = typeof value === 'number' ? value : parseInt(String(value).trim(), 10);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
 export function parseDrawBonus(bonus: string): number[] {
   if (!bonus || bonus === '-') return [];
   return bonus.split(',').map((n) => parseInt(n.trim(), 10)).filter((n) => !isNaN(n));
@@ -88,6 +96,7 @@ export function hasMainPrize(input: MatchDisplayInput): boolean {
     case 'Süper Loto':
       return mainMatchCount >= 2;
     case 'Şans Topu':
+      // Kategoriler: 5+1, 5, 4+1, 4, 3+1, 3, 2+1, 1+1, 0+1 — +1 bilinen her kolon ikramiyeli.
       if (bonusHit) return true;
       return mainMatchCount >= 3 && mainMatchCount <= 5;
     default:
@@ -279,7 +288,8 @@ export function matchCouponToDraw(
   }
 
   const matchedSuperStar =
-    coupon.superStar != null && draw.superstar != null && coupon.superStar === draw.superstar;
+    // draw.superstar metin ("32"), kolonunki sayı: ikisi de sayıya çevrilip karşılaştırılır.
+    parseSuperStar(coupon.superStar) !== null && parseSuperStar(coupon.superStar) === parseSuperStar(draw.superstar);
 
   const displayInput: MatchDisplayInput = {
     game: coupon.game,

@@ -110,7 +110,7 @@ type Coupon = {
   matchedSuperStar?: boolean;
 };
 
-type DrawResult = { numbers: string; bonus: string; superstar?: number | null; draw_date: string; draw_no: string };
+type DrawResult = { numbers: string; bonus: string; superstar?: number | string | null; draw_date: string; draw_no: string };
 type CheckResult = {
   draw: DrawResult;
   matchedNumbers: number[];
