@@ -14,6 +14,7 @@ import { StatisticsTab } from '../../components/results/StatisticsTab';
 import { Segmented } from '../../components/ui/segmented';
 import { STORAGE_KEYS } from '../../constants/storage-keys';
 import { AppTheme } from '../../constants/theme';
+import { drawDayIso, isRecentDraw } from '../../lib/couponDraw';
 import GameSelector from '../../lib/GameSelector';
 import { getDefaultCountry, getGameAccentColor, getGamesByCountry, type Game } from '../../lib/games';
 import { supabase } from '../../lib/supabase';
@@ -75,19 +76,18 @@ export default function ResultsHub() {
       }
 
       try {
-        const today = new Date();
-        const yesterday = new Date(today);
-        yesterday.setDate(yesterday.getDate() - 1);
-
         // Prefer Home's last-draws cache to avoid N network round-trips.
-        let drawDates = new Map<string, string>();
+        // Oyun → son çekilişin metin tarihi ("görüldü" anahtarı) ve günü (YYYY-MM-DD).
+        let drawDates = new Map<string, { draw_date: string; day: string | null }>();
         try {
           const raw = await AsyncStorage.getItem(STORAGE_KEYS.LAST_DRAWS_CACHE);
           if (raw) {
-            const cached = JSON.parse(raw) as { game: string; draw_date: string }[];
+            const cached = JSON.parse(raw) as { game: string; draw_date: string; draw_date_parsed?: string | null }[];
             if (Array.isArray(cached)) {
               for (const row of cached) {
-                if (row?.game && row?.draw_date) drawDates.set(row.game, row.draw_date);
+                if (row?.game && row?.draw_date) {
+                  drawDates.set(row.game, { draw_date: row.draw_date, day: drawDayIso(row) });
+                }
               }
             }
           }
@@ -98,12 +98,12 @@ export default function ResultsHub() {
             countryGames.map(async (game) => {
               const { data } = await supabase
                 .from('draws')
-                .select('draw_date')
+                .select('draw_date, draw_date_parsed')
                 .eq('game', game.name)
                 .order('draw_date_parsed', { ascending: false })
                 .limit(1)
                 .single();
-              return data ? ([game.name, data.draw_date] as const) : null;
+              return data ? ([game.name, { draw_date: data.draw_date, day: drawDayIso(data) }] as const) : null;
             }),
           );
           drawDates = new Map();
@@ -115,12 +115,12 @@ export default function ResultsHub() {
         const newGames: string[] = [];
         await Promise.all(
           countryGames.map(async (game) => {
-            const drawDateStr = drawDates.get(game.name);
-            if (!drawDateStr) return;
+            const latest = drawDates.get(game.name);
+            if (!latest) return;
             const lastSeen = await AsyncStorage.getItem(LAST_SEEN_PREFIX + game.name);
-            if (lastSeen === drawDateStr) return;
-            const drawDate = new Date(drawDateStr.split('.').reverse().join('-'));
-            if (drawDate >= yesterday) newGames.push(game.name);
+            if (lastSeen === latest.draw_date) return;
+            // Bugün ya da dün (Türkiye takvimi) yapılan çekiliş "yeni" sayılır.
+            if (isRecentDraw(latest.day)) newGames.push(game.name);
           }),
         );
         setNewResults(newGames);

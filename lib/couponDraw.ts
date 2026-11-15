@@ -102,3 +102,35 @@ export function pendingDrawLabel(
     ? `${formatDrawMoment(at)} çekilişi`
     : `${formatDrawMoment(at, false)} çekilişi · sonuç bekleniyor`;
 }
+
+/**
+ * 'YYYY-MM-DD' çekiliş gününden bugüne kaç Türkiye takvim günü geçti
+ * (0 = bugün, 1 = dün). Tarih okunamazsa null.
+ */
+export function turkeyDaysSince(drawDateParsed: string | null | undefined, nowMs: number = Date.now()): number | null {
+  const m = drawDateParsed ? /^(\d{4})-(\d{2})-(\d{2})/.exec(drawDateParsed) : null;
+  if (!m) return null;
+  const drawDay = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const tr = new Date(nowMs + TURKEY_UTC_OFFSET_HOURS * 3600_000);
+  const today = Date.UTC(tr.getUTCFullYear(), tr.getUTCMonth(), tr.getUTCDate());
+  return Math.round((today - drawDay) / 86_400_000);
+}
+
+/** Sonuç "yeni" rozeti: çekiliş bugün ya da dün (Türkiye) yapıldıysa. */
+export function isRecentDraw(drawDateParsed: string | null | undefined, nowMs: number = Date.now()): boolean {
+  const days = turkeyDaysSince(drawDateParsed, nowMs);
+  return days !== null && days >= 0 && days <= 1;
+}
+
+/**
+ * Çekilişin gününü 'YYYY-MM-DD' olarak verir: önce draw_date_parsed, yoksa
+ * (eski önbellek) metin tarih — "14.11.2026" ya da "14/11/2026".
+ */
+export function drawDayIso(draw: { draw_date?: string | null; draw_date_parsed?: string | null }): string | null {
+  if (draw.draw_date_parsed && /^\d{4}-\d{2}-\d{2}/.test(draw.draw_date_parsed)) {
+    return draw.draw_date_parsed.slice(0, 10);
+  }
+  const m = draw.draw_date ? /^(\d{1,2})[./](\d{1,2})[./](\d{4})$/.exec(draw.draw_date.trim()) : null;
+  if (!m) return null;
+  return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+}

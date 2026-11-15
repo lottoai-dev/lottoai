@@ -22,6 +22,7 @@ import { PressableScale, Surface } from '../../components/ui/surface';
 import { STORAGE_KEYS } from '../../constants/storage-keys';
 import { AppTheme, spacing } from '../../constants/theme';
 import { useBildirim } from '../../contexts/BildirimContext';
+import { drawDayIso, isRecentDraw } from '../../lib/couponDraw';
 import { BrandMark, GameEmblem } from '../../lib/emblems';
 import {
     getDayLabel,
@@ -52,7 +53,7 @@ const ON_NUMARA_PREVIEW_COUNT = 7;
 const LAST_SEEN_PREFIX = 'lastSeenResult_';
 /** Skip full network reload when returning to Home within this window. */
 const HOME_FETCH_TTL_MS = 60_000;
-const LAST_DRAW_SELECT = 'game, numbers, bonus, superstar, draw_date, draw_no, estimated_prize';
+const LAST_DRAW_SELECT = 'game, numbers, bonus, superstar, draw_date, draw_date_parsed, draw_no, estimated_prize';
 /** While a jackpot is still pending, Home re-checks the draws this often (only while focused). */
 const PRIZE_POLL_MS = 60_000;
 
@@ -77,6 +78,8 @@ type LastDraw = {
   bonus: string;
   superstar?: number | null;
   draw_date: string;
+  /** 'YYYY-MM-DD'; eski önbellekte olmayabilir. */
+  draw_date_parsed?: string | null;
   draw_no: string;
   estimated_prize?: number | null;
 };
@@ -233,16 +236,12 @@ export default function HomeScreen() {
 
   const checkNewResults = useCallback(async (draws: LastDraw[]) => {
     try {
-      const today = new Date();
-      const yesterday = new Date(today);
-      yesterday.setDate(yesterday.getDate() - 1);
-
       const settled = await Promise.all(
         draws.map(async (draw) => {
           const lastSeen = await AsyncStorage.getItem(LAST_SEEN_PREFIX + draw.game);
           if (lastSeen === draw.draw_date) return null;
-          const drawDate = new Date(draw.draw_date.split('.').reverse().join('-'));
-          return drawDate >= yesterday ? draw.game : null;
+          // Bugün ya da dün (Türkiye takvimi) yapılan çekiliş "yeni" sayılır.
+          return isRecentDraw(drawDayIso(draw)) ? draw.game : null;
         }),
       );
       setNewResults(settled.filter((name): name is string => name != null));
@@ -266,11 +265,7 @@ export default function HomeScreen() {
       const results: LastDraw[] = settled
         .filter((r) => r.status === 'fulfilled' && (r as PromiseFulfilledResult<{ data: LastDraw | null }>).value.data)
         .map((r) => (r as PromiseFulfilledResult<{ data: LastDraw }>).value.data);
-      results.sort((a, b) => {
-        const da = a.draw_date.split('.').reverse().join('-');
-        const db = b.draw_date.split('.').reverse().join('-');
-        return db.localeCompare(da);
-      });
+      results.sort((a, b) => (drawDayIso(b) ?? '').localeCompare(drawDayIso(a) ?? ''));
       setLastDraws(results);
       lastDrawsRef.current = results;
       AsyncStorage.setItem(STORAGE_KEYS.LAST_DRAWS_CACHE, JSON.stringify(results)).catch(() => {});
