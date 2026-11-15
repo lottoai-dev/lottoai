@@ -298,6 +298,7 @@ export default function SavedScreen() {
       let bestNewRank = 0;
       let bestNewLabel = '';
       let newPrizeFound = false;
+      const newlyCheckedGames = new Set<string>();
       const patches = new Map<
         number,
         Pick<
@@ -393,6 +394,7 @@ export default function SavedScreen() {
               patches.set(coupon.id, nextPatch);
               if (wasPending) {
                 newlyCheckedCount++;
+                newlyCheckedGames.add(coupon.game);
                 if (
                   getMatchDisplay({
                     game: coupon.game,
@@ -441,13 +443,16 @@ export default function SavedScreen() {
         if (isFocusedRef.current) scheduleWinPrompt();
       }
 
-      if (showNotification && newlyCheckedCount > 0) {
-        const gameList = [...new Set(pending.map((cp) => cp.game))].join(', ');
-        const body = `${newlyCheckedCount} kolonun kontrol edildi${bestNewRank > 0 ? `, en iyi: ${bestNewLabel}` : ''}.`;
+      // Sunucu her yeni çekilişte zaten "Çekiliş Sonuçları Açıklandı!" push'u gönderiyor;
+      // bu yerel bildirim yalnızca kolonların sonucunu söyler. Kullanıcı Kolonlarım'daysa
+      // sonucu ekranda gördüğü için gösterilmez.
+      if (showNotification && newlyCheckedCount > 0 && !isFocusedRef.current) {
+        const gameList = [...newlyCheckedGames].join(', ');
+        const body = `${gameList}: ${newlyCheckedCount} kolonun kontrol edildi${bestNewRank > 0 ? `, en iyi: ${bestNewLabel}` : ''}.`;
         await Notifications.scheduleNotificationAsync({
           content: {
-            title: 'Çekiliş Sonuçları Açıklandı!',
-            body: `Yeni sonuçlar: ${gameList}\n${body}`,
+            title: 'Kolonların kontrol edildi',
+            body,
             data: { screen: 'saved' },
             sound: true,
           },

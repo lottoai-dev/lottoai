@@ -11,10 +11,12 @@
 // Oturum degisikliklerini de burada RevenueCat'e iletiriz (logIn/logOut);
 // AuthContext'e dokunulmaz.
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import Purchases, { type CustomerInfo } from 'react-native-purchases';
 
+import { STORAGE_KEYS } from '../constants/storage-keys';
 import { hasProEntitlement, identifyPurchasesUser, initPurchases } from '../lib/purchases';
 import { supabase } from '../lib/supabase';
 import { useAuth } from './AuthContext';
@@ -34,10 +36,42 @@ const ProContext = createContext<ProContextType>({
   refresh: async () => {},
 });
 
-async function fetchServerPro(): Promise<boolean> {
-  const { data, error } = await supabase.rpc('is_pro');
-  if (error) return false;
-  return data === true;
+/** Sunucu okunamazsa son bilinen değer en fazla bu kadar süre geçerli sayılır. */
+const SERVER_PRO_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+function serverProCacheKey(userId: string) {
+  return `${STORAGE_KEYS.SERVER_PRO_CACHE_PREFIX}:${userId}`;
+}
+
+/**
+ * Sunucudaki Pro durumu. Okuma başarısız olursa (ağ yok, geçici hata) son
+ * başarılı okuma kullanılır: Android'de tek kaynak bu olduğu için, bir anlık
+ * bağlantı sorunu Pro kullanıcıyı kilitlememeli. Önbellek de yoksa false.
+ */
+async function fetchServerPro(userId: string): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.rpc('is_pro');
+    if (error) throw error;
+    const isPro = data === true;
+    AsyncStorage.setItem(serverProCacheKey(userId), JSON.stringify({ isPro, at: Date.now() })).catch(() => {});
+    return isPro;
+  } catch {
+    try {
+      const raw = await AsyncStorage.getItem(serverProCacheKey(userId));
+      const cached = raw ? (JSON.parse(raw) as { isPro?: unknown; at?: unknown }) : null;
+      if (
+        cached &&
+        cached.isPro === true &&
+        typeof cached.at === 'number' &&
+        Date.now() - cached.at < SERVER_PRO_CACHE_MAX_AGE_MS
+      ) {
+        return true;
+      }
+    } catch {
+      // Önbellek okunamadı; Pro değil say.
+    }
+    return false;
+  }
 }
 
 export function ProProvider({ children }: { children: React.ReactNode }) {
@@ -56,7 +90,7 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
       setServerPro(false);
       return;
     }
-    const pro = await fetchServerPro();
+    const pro = await fetchServerPro(forUser);
     if (currentUserRef.current === forUser) setServerPro(pro);
   }, []);
 

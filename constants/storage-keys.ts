@@ -21,4 +21,9 @@ export const STORAGE_KEYS = {
      * Değer: JSON `{ filtered_coupon: number, report: number, lota: number }`.
      */
     FEATURE_DAILY_LIMITS_CACHE: 'featureDailyLimitsCache',
+    /**
+     * Sunucudaki Pro durumunun (is_pro) son başarılı okuması. Tam anahtar:
+     * `serverProCache:{userId}`. Değer: JSON `{ isPro: boolean, at: number }`.
+     */
+    SERVER_PRO_CACHE_PREFIX: 'serverProCache',
   } as const;
