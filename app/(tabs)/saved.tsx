@@ -108,6 +108,9 @@ type Coupon = {
   matchedJoker?: boolean;
   jokerHitNumber?: number | null;
   matchedSuperStar?: boolean;
+  /** Kolonun kontrol edildiği çekilişin metin tarihi ve numarası. */
+  matchedDrawDate?: string;
+  matchedDrawNo?: string;
 };
 
 type DrawResult = { numbers: string; bonus: string; superstar?: number | string | null; draw_date: string; draw_no: string };
@@ -159,6 +162,8 @@ const PENDING_PATCH = {
   matchedJoker: undefined,
   jokerHitNumber: undefined,
   matchedSuperStar: undefined,
+  matchedDrawDate: undefined,
+  matchedDrawNo: undefined,
 } satisfies Partial<Coupon>;
 
 function sameNumbers(a: number[] | undefined, b: number[] | undefined): boolean {
@@ -303,6 +308,8 @@ export default function SavedScreen() {
           | 'matchedJoker'
           | 'jokerHitNumber'
           | 'matchedSuperStar'
+          | 'matchedDrawDate'
+          | 'matchedDrawNo'
         >
       >();
 
@@ -365,6 +372,8 @@ export default function SavedScreen() {
                 matchedJoker: match.matchedJoker,
                 jokerHitNumber: match.jokerHitNumber,
                 matchedSuperStar: match.matchedSuperStar,
+                matchedDrawDate: firstDrawAfter.draw_date,
+                matchedDrawNo: firstDrawAfter.draw_no,
               };
 
               if (
@@ -374,7 +383,9 @@ export default function SavedScreen() {
                 coupon.matchedCount === nextPatch.matchedCount &&
                 sameNumbers(coupon.matchedNumbers, nextPatch.matchedNumbers) &&
                 sameNumbers(coupon.matchedBonus, nextPatch.matchedBonus) &&
-                !!coupon.matchedSuperStar === !!nextPatch.matchedSuperStar
+                !!coupon.matchedSuperStar === !!nextPatch.matchedSuperStar &&
+                coupon.matchedDrawDate === nextPatch.matchedDrawDate &&
+                coupon.matchedDrawNo === nextPatch.matchedDrawNo
               ) {
                 continue;
               }
@@ -473,11 +484,11 @@ export default function SavedScreen() {
       if (needsReload) {
         const showSpinner = !hasLoadedRef.current;
         if (showSpinner) setIsLoading(true);
-        loadCoupons().then((loaded) => {
+        loadCoupons().then(() => {
           setIsLoading(false);
-          if (loaded.some(isPendingCoupon)) {
-            autoCheckAllPending(false);
-          }
+          // Yüklemede bekleyen olmasa da bir kez çalışır: kontrol edilmiş kolonlar
+          // (Çılgın Sayısal, son 14 gün) eski eşleştirme hatalarından arınsın.
+          autoCheckAllPending(false);
         });
         return;
       }
@@ -604,7 +615,13 @@ export default function SavedScreen() {
 
     setCheckingCoupon(coupon);
     setCheckResult({
-      draw: { numbers: '', bonus: '', superstar: null, draw_date: coupon.date, draw_no: '' },
+      draw: {
+        numbers: '',
+        bonus: '',
+        superstar: null,
+        draw_date: coupon.matchedDrawDate ?? '',
+        draw_no: coupon.matchedDrawNo ?? '',
+      },
       matchedNumbers: coupon.matchedNumbers ?? [],
       matchedBonus: coupon.matchedBonus ?? [],
       matchedJoker: !!coupon.matchedJoker,
@@ -831,6 +848,7 @@ function CheckResultBody({
   const mainColor = getGameAccentColor(id);
   const score = getScoreLabel(checkingCoupon, c);
   const matchedMainSet = useMemo(() => new Set(checkResult.matchedNumbers), [checkResult.matchedNumbers]);
+  const matchedBonusSet = useMemo(() => new Set(checkResult.matchedBonus), [checkResult.matchedBonus]);
 
   return (
     <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 540 }}>
@@ -838,7 +856,10 @@ function CheckResultBody({
         <View style={{ flex: 1 }}>
           <Text style={s.modalTitle}>Kolon sonucu</Text>
           <Text style={s.modalSubtitle}>
-            {checkingCoupon.game} · {checkResult.draw.draw_date}
+            {checkingCoupon.game} ·{' '}
+            {checkResult.draw.draw_date
+              ? `${checkResult.draw.draw_date}${checkResult.draw.draw_no ? ` · ${checkResult.draw.draw_no}. çekiliş` : ''}`
+              : `Kaydedildi: ${checkingCoupon.date}`}
           </Text>
         </View>
         <Pressable onPress={onClose} style={[s.close, { backgroundColor: c.surfaceAlt }]} hitSlop={8}>
@@ -870,6 +891,22 @@ function CheckResultBody({
           );
         })}
       </View>
+
+      {checkingCoupon.bonus && checkingCoupon.bonus.length > 0 ? (
+        <>
+          <Text style={s.modalLabel}>+1</Text>
+          <View style={s.modalBalls}>
+            {checkingCoupon.bonus.map((num, i) => (
+              <NumberBall
+                key={i}
+                value={num}
+                variant={matchedBonusSet.has(num) ? 'bonus' : 'muted'}
+                size={38}
+              />
+            ))}
+          </View>
+        </>
+      ) : null}
 
       {checkingCoupon.superStar != null ? (
         <>
