@@ -1,0 +1,126 @@
+"""Mağaza slaytlarını üretir (App Store + Google Play).
+
+Kullanım (repo kökünden):
+    python -I store-screenshots/design/render.py 1.2.1
+
+Girdi : store-screenshots/raw/NN-ad.png  (iPhone'un ham ekran görüntüleri)
+Çıktı : store-screenshots/<sürüm>/ios/NN-ad.png   1284 x 2778 (App Store 6.5")
+        store-screenshots/<sürüm>/play/NN-ad.png  1242 x 2208 (Play, 9:16)
+
+Görünüm slide.html ile aynıdır: marka yeşili degrade, beyaz başlık, vurgulu
+kısım beyaz hap içinde, Plus Jakarta, telefon çerçevesi bu dosyada çizilir
+(ham görüntü çerçevesiz olmalı). Render: başsız Microsoft Edge.
+"""
+
+import html
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SHOTS = ROOT / "store-screenshots"
+FONTS = (ROOT / "assets" / "fonts").as_uri()
+EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+
+# (dosya, başlık 1. satır, vurgulu 2. satır, alt metin)
+SLIDES = [
+    ("01-anasayfa", "Dört oyun,", "tek ekranda",
+     "Çılgın Sayısal, Süper Loto, Şans Topu<br>ve On Numara bir arada"),
+    ("02-kolon-uret", "Kolonunu", "filtrelerle üret",
+     "Toplam aralığı, tek/çift dengesi<br>ve zorunlu sayılar"),
+    ("03-istatistik", "Geçmiş çekilişler,", "net istatistik",
+     "En çok çıkanlar, sıcak ve soğuk sayılar,<br>Tek/Çift ve Küçük/Büyük"),
+    ("04-kolonlarim", "Kolonların", "otomatik kontrol",
+     "Sonuç açıklanınca kontrol edilir,<br>ikramiye kategorisi gösterilir"),
+    ("05-lota", "Lota ile", "tek dokunuş",
+     "Kolonun ve istatistik özeti<br>saniyeler içinde hazır"),
+    ("06-pro", "Daha fazlası", "LottoAI Pro’da",
+     "Sınırsız filtreli kolon, geçmiş ve Lota;<br>ek istatistikler"),
+]
+
+# Tuval ve yerleşim. Telefon 920 x 1957 çizilir, `ps` ile ölçeklenir.
+LAYOUTS = {
+    "ios": dict(w=1284, h=2778, copy_top=170, h1=112, sub=46, phone_top=720, ps=1.0),
+    "play": dict(w=1242, h=2208, copy_top=110, h1=92, sub=38, phone_top=560, ps=0.80),
+}
+
+TEMPLATE = """<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>Store slide</title>
+<style>
+  @font-face {{ font-family: Jakarta; font-weight: 500; src: url("{fonts}/PlusJakartaSans-Medium.ttf"); }}
+  @font-face {{ font-family: Jakarta; font-weight: 800; src: url("{fonts}/PlusJakartaSans-ExtraBold.ttf"); }}
+  :root {{ --c1: #5BE3A2; --c2: #1FB57A; --c3: #0B5A41; --ink: #0E7A55; }}
+  html, body {{ margin: 0; padding: 0; }}
+  body {{
+    width: {w}px; height: {h}px; overflow: hidden; position: relative;
+    font-family: Jakarta, sans-serif; color: #fff;
+    background:
+      radial-gradient(1100px 900px at 15% 8%, rgba(255,255,255,0.28), transparent 60%),
+      radial-gradient(900px 900px at 100% 70%, rgba(0,0,0,0.22), transparent 60%),
+      linear-gradient(165deg, var(--c1) 0%, var(--c2) 42%, var(--c3) 100%);
+  }}
+  .ball {{ position: absolute; border-radius: 50%; background: rgba(255,255,255,0.10); }}
+  .b1 {{ width: 420px; height: 420px; left: -140px; top: {b1}px; }}
+  .b2 {{ width: 260px; height: 260px; right: -70px; top: {b2}px; background: rgba(255,255,255,0.08); }}
+  .b3 {{ width: 120px; height: 120px; left: 70px; top: {b3}px; background: rgba(255,255,255,0.14); }}
+  .copy {{ position: absolute; top: {copy_top}px; left: 0; right: 0; text-align: center; padding: 0 70px; }}
+  h1 {{ margin: 0; font-weight: 800; font-size: {h1}px; line-height: 1.12; letter-spacing: -2.5px;
+        text-shadow: 0 6px 30px rgba(0,0,0,0.12); }}
+  h1 .hl {{ display: inline-block; margin-top: 14px; padding: 4px 34px 12px; background: #fff;
+            color: var(--ink); border-radius: 30px; text-shadow: none; box-shadow: 0 18px 40px rgba(0,0,0,0.18); }}
+  .sub {{ margin-top: 36px; font-weight: 500; font-size: {sub}px; line-height: 1.35; opacity: 0.9; }}
+  .phone {{
+    position: absolute; left: 50%; top: {phone_top}px;
+    width: 920px; height: 1957px; border-radius: 124px;
+    transform: translateX(-50%) scale({ps}); transform-origin: top center;
+    background: #07090c; padding: 22px; box-sizing: border-box;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.22), 0 70px 140px rgba(0,0,0,0.38), 0 20px 50px rgba(0,0,0,0.25);
+  }}
+  .screen {{
+    width: 100%; height: 100%; border-radius: 104px; overflow: hidden; position: relative;
+    background: #0A0C10 url("{shot}") center top / cover no-repeat;
+  }}
+  .island {{ position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
+             width: 370px; height: 88px; border-radius: 44px; background: #000; }}
+</style></head>
+<body>
+  <div class="ball b1"></div><div class="ball b2"></div><div class="ball b3"></div>
+  <div class="copy">
+    <h1>{line1}<br><span class="hl">{line2}</span></h1>
+    <div class="sub">{sub_text}</div>
+  </div>
+  <div class="phone"><div class="screen"><div class="island"></div></div></div>
+</body></html>
+"""
+
+
+def render(version: str) -> None:
+    work = SHOTS / version / "_html"
+    work.mkdir(parents=True, exist_ok=True)
+    for store, lay in LAYOUTS.items():
+        out_dir = SHOTS / version / store
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for name, line1, line2, sub_text in SLIDES:
+            shot = SHOTS / "raw" / f"{name}.png"
+            if not shot.exists():
+                sys.exit(f"Eksik ham görüntü: {shot}")
+            page = TEMPLATE.format(
+                fonts=FONTS, shot=shot.as_uri(),
+                line1=html.escape(line1), line2=html.escape(line2), sub_text=sub_text,
+                b1=int(lay["h"] * 0.42), b2=int(lay["h"] * 0.27), b3=lay["h"] - 220,
+                **lay,
+            )
+            page_path = work / f"{store}-{name}.html"
+            page_path.write_text(page, encoding="utf-8")
+            out = out_dir / f"{name}.png"
+            subprocess.run(
+                [EDGE, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                 "--force-device-scale-factor=1", f"--window-size={lay['w']},{lay['h']}",
+                 f"--screenshot={out}", page_path.as_uri()],
+                check=True, capture_output=True, timeout=60,
+            )
+            print(out.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    render(sys.argv[1] if len(sys.argv) > 1 else "1.2.1")

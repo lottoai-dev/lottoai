@@ -24,3 +24,4 @@ GoogleService-Info.plist
 *.jks
 *.keystore
 lottoai-f66aa-firebase-adminsdk-*.json
+store-screenshots/*/_html/
