@@ -14,7 +14,7 @@ Native / Expo uygulaması.
 | --- | --- |
 | Backend | Supabase (Postgres + Auth + Edge Functions), proje ref `tsxzukctomvnyzalgxap` (panelde adı: LuckyPick) |
 | AI | **Kaldırıldı (1 Eyl)** — Lota sohbet asistanı tamamen söküldü; ileride dar kapsamlı "cümleyle kolon" düşünülebilir |
-| Reklam | **İptal (11 Eyl 2026)** — AdMob gelir yolu kapatıldı. `ADS_REWARDS_ENABLED` kapalı kalır; yeniden başvuru yok. Kod şimdilik durur, ayrı sürümde sökülmez. |
+| Reklam | **İptal (11 Eyl 2026)** — AdMob gelir yolu kapatıldı, yeniden başvuru yok. Uygulamadan 1.2.0'da, sunucudan 15 Kas 2026'da söküldü. |
 | Tasarım | "Calm Emerald" — koyu tema `#0A0C10`, marka yeşili koyu temada `#3DD68C` / açık temada `#1C9E73`, Plus Jakarta Sans |
 | Uygulama deposu | `C:\Dev\LottoAI` → github.com/lottoai-dev/lottoai |
 | Web sitesi deposu | `C:\Users\vatan\lottoai-web` → github.com/lottoai-dev/lottoai-web (Vercel'e bağlı, otomatik deploy) |
@@ -61,14 +61,17 @@ AdMob hesap onayı 4 kez reddedildi. **Ödüllü reklam gelir yolu tamamen iptal
 Yeniden başvuru yok. `ADS_REWARDS_ENABLED` `false` kalır; onay beklenmez, flag
 açılmaz. Kota ücretsiz günlük hak olarak durur.
 
-SDK, SSV ve kota dalları şimdilik kodda kalır — sırf temizlik için mağaza
-sürümü çıkarılmaz. Abonelik bu kararla öne çekilmez; ücretsiz temel + ileride
-premium ayrı karardır.
+Temizlik tamam: SDK ve reklam kodu 1.2.0'da uygulamadan çıkarıldı (`ccbace6`).
+Sunucu kalıntıları 15 Kas 2026'da kaldırıldı: `increment_feature_usage` artık
+yalnız +1 kabul eder (eski -3 ödül yolu, kullanıcı oturumundan da çağrılabilen
+bir açıktı), `admob_ssv_rewards` tablosu silindi, `admob-ssv` fonksiyonu
+repodan çıkarıldı. Yayındaki fonksiyon panelden/CLI ile silinmeli.
 
-### SSV dağıtımı (tamamlandı — 1 Eyl)
+### SSV dağıtımı (1 Eyl — 15 Kas'ta kaldırıldı)
 
-`admob-ssv` Edge Function ve `admob_ssv_rewards` tablosu + kota koruma trigger'ı
-canlıya alındı. Reklam yolu iptal olduğu için konsolda SSV birimi tanımlanmaz.
+`admob-ssv` Edge Function ve `admob_ssv_rewards` tablosu 1 Eyl'de canlıya alınmıştı;
+reklam yolu iptal olduğu için 15 Kas'ta kaldırıldı. Kota koruma trigger'ı
+(`guard_feature_usage_decrease`) yerinde kalır.
 
 ### 1.1.2 — yayında (iOS + Android, 9 Kas 2026)
 

@@ -141,7 +141,7 @@
 > - **Kota kartları** (Kolon Üret, Kaydedilenler/Geçmiş, Lota): reklam bloğu yerine "Pro ile sınırsız kullan" → `/pro`; "Filtresiz üret" / "Tamam" kaldı. Kaydedilenler'deki `pendingHistoryId` (reklam sonrası otomatik açma) kaldırıldı.
 > - **Profil:** "ABONELİK" kartı — "LottoAI Pro'ya geç" / "LottoAI Pro aktif".
 > - **İstatistik:** Toplam ve Ardışık sekmeleri her zaman görünür; Pro değilse 🔒 ve sekme içeriği yerine açıklama + "Pro ile aç". `PRO_STATS_ENABLED` kaldırıldı (1.1.2'deki gizleme bu dalda yok).
-> - **AdMob tamamen kaldırıldı:** `lib/adMob.ts`, `ADS_REWARDS_ENABLED`, `waitForRewardGrant`, `FEATURE_REWARD_AMOUNT`, `react-native-google-mobile-ads` paketi ve `app.json` eklentisi. Sunucudaki `admob-ssv` fonksiyonu ve `admob_ssv_rewards` tablosu henüz duruyor (zararsız; ayrıca temizlenebilir).
+> - **AdMob tamamen kaldırıldı:** `lib/adMob.ts`, `ADS_REWARDS_ENABLED`, `waitForRewardGrant`, `FEATURE_REWARD_AMOUNT`, `react-native-google-mobile-ads` paketi ve `app.json` eklentisi. Sunucudaki `admob-ssv` fonksiyonu ve `admob_ssv_rewards` tablosu 15 Kas 2026'da kaldırıldı (migration `20261115140000_remove_admob_rewards`).
 > - ⚠️ **Mağaza beyanları (adım 7):** reklam SDK'sı çıktığı için Play **Veri güvenliği** formundan reklam/advertising ID beyanları ve Apple **App Privacy** etiketlerindeki reklam amaçlı veri beyanları 1.2.0 ile güncellenmeli; abonelik eklendiği için "Satın alımlar" beyanı eklenmeli. Ayrıntılı liste: adım 9.
 
 - **Paywall (`app/pro.tsx`):** Aylık/yıllık (fiyatlar mağazadan, yerel para birimiyle), "Satın alımları geri yükle" (Apple zorunlu), otomatik yenileme açıklaması, Kullanım Şartları ve Gizlilik bağlantıları.
