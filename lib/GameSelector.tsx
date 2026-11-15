@@ -115,7 +115,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     gap: 10,
   },
-  compactName: { maxWidth: 96, textAlign: 'left' },
+  // Genişlik sınırı yok: kart adı kadar uzar ("Çılgın Sayısal Loto" kesilmesin); liste zaten yatay kayar.
+  compactName: { textAlign: 'left' },
   embWrap: { backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 11 },
   newDot: { position: 'absolute', top: 8, right: 8, width: 8, height: 8, borderRadius: 4, zIndex: 2 },
   compactNewDot: { top: 5, right: 5 },

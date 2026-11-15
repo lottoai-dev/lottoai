@@ -323,6 +323,7 @@ export default function AiStudioScreen() {
           paddingBottom: insets.bottom + 32,
         }}
       >
+        {/* Üst satır: geri ve Geçmiş; başlık altta tam genişlikte (sıkışıp bölünmesin). */}
         <View style={s.header}>
           <PressableScale
             haptic={false}
@@ -331,13 +332,7 @@ export default function AiStudioScreen() {
           >
             <BackIcon color={c.text} size={20} />
           </PressableScale>
-          <View style={s.headerText}>
-            <View style={s.titleRow}>
-              <LotaMark color={c.brand} size={22} />
-              <Text style={s.title}>Lota ile Üret</Text>
-            </View>
-            <Text style={s.subtitle}>Tek dokunuşla kolon + analiz</Text>
-          </View>
+          <View style={{ flex: 1 }} />
           <PressableScale
             haptic={false}
             onPress={() => { softHaptic(); setHistoryModal(true); }}
@@ -351,6 +346,13 @@ export default function AiStudioScreen() {
               </View>
             ) : null}
           </PressableScale>
+        </View>
+        <View style={s.headerText}>
+          <View style={s.titleRow}>
+            <LotaMark color={c.brand} size={24} />
+            <Text style={s.title}>Lota ile Üret</Text>
+          </View>
+          <Text style={s.subtitle}>Tek dokunuşla kolon + analiz</Text>
         </View>
 
         <Text style={s.sectionLabel}>OYUN SEÇ</Text>
@@ -441,9 +443,10 @@ export default function AiStudioScreen() {
                     .map((line, i) => {
                       const body = line.replace(/^[.•\-–—]\s*/, '');
                       return (
-                        <Text key={i} style={[s.commentText, { color: c.text }]}>
-                          {`. ${body}`}
-                        </Text>
+                        <View key={i} style={s.commentRow}>
+                          <View style={[s.commentDot, { backgroundColor: c.brand }]} />
+                          <Text style={[s.commentText, { color: c.text }]}>{body}</Text>
+                        </View>
                       );
                     })}
                 </View>
@@ -461,7 +464,7 @@ export default function AiStudioScreen() {
                 ? 'Yeniden üret'
                 : 'Lota ile üret'
           }
-          accent={c.brand}
+          accent={mainColor}
           onPress={handleGenerate}
           disabled={generating || checkingQuota}
           loading={generating || checkingQuota}
@@ -629,7 +632,7 @@ function makeStyles(theme: AppTheme) {
       gap: 10,
       paddingHorizontal: sp.xl,
       paddingTop: 4,
-      paddingBottom: 14,
+      paddingBottom: 12,
     },
     backBtn: {
       width: 40,
@@ -638,7 +641,7 @@ function makeStyles(theme: AppTheme) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    headerText: { flex: 1, minWidth: 0 },
+    headerText: { paddingHorizontal: sp.xl, marginBottom: sp.lg },
     titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     title: { ...ty.h1, color: c.text, flexShrink: 1 },
     subtitle: { ...ty.bodyMedium, color: c.text2, marginTop: 3 },
@@ -695,7 +698,10 @@ function makeStyles(theme: AppTheme) {
       alignSelf: 'stretch',
     },
     commentLabel: { ...ty.micro, fontSize: 9, letterSpacing: 0.7 },
-    commentText: { ...ty.bodyMedium, lineHeight: 20 },
+    commentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 9 },
+    // Nokta ilk satırın ortasına hizalı (lineHeight 20).
+    commentDot: { width: 5, height: 5, borderRadius: 2.5, marginTop: 8 },
+    commentText: { ...ty.bodyMedium, lineHeight: 20, flex: 1 },
 
     generateBtn: { marginHorizontal: sp.xl, marginTop: sp.lg, alignSelf: 'stretch' },
     saveBtn: { marginHorizontal: sp.xl, marginTop: 10, alignSelf: 'stretch' },

@@ -506,7 +506,9 @@ export default function HomeScreen() {
                 </View>
                 <View style={s.summaryText}>
                   <Text style={s.summaryValue} numberOfLines={1}>{pendingCoupons} kolon</Text>
-                  <Text style={s.summaryLabel} numberOfLines={1}>sonuç bekliyor</Text>
+                  <Text style={s.summaryLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                    sonuç bekliyor
+                  </Text>
                 </View>
                 <ChevronRightIcon color={c.text3} size={16} />
               </PressableScale>

@@ -1005,9 +1005,11 @@ const CouponTicket = React.memo(function CouponTicket({
 
         <View style={[s.perforation, { borderTopColor: c.border }]} />
 
+        {/* Ana sayılar, ardından "+" ve +1 / SüperStar. Renk yalnızca tutan sayıda;
+            ek topları ana sayılardan "+" ayırır. */}
         <View style={s.ticketBalls}>
           {coupon.numbers.map((num, i) => {
-            if (!isChecked) return <NumberBall key={i} value={num} variant="muted" size={36} />;
+            if (!isChecked) return <NumberBall key={i} value={num} variant="muted" size={34} />;
             const hitMain = matchedMainSet?.has(num);
             const hitJoker = coupon.jokerHitNumber === num;
             return (
@@ -1016,31 +1018,27 @@ const CouponTicket = React.memo(function CouponTicket({
                 value={num}
                 color={hitMain ? mainColor : undefined}
                 variant={hitMain ? 'matched' : hitJoker ? 'bonus' : 'muted'}
-                size={36}
+                size={34}
               />
             );
           })}
+          {(coupon.bonus && coupon.bonus.length > 0) || coupon.superStar != null ? (
+            <Text style={s.ticketPlus}>+</Text>
+          ) : null}
+          {coupon.bonus?.map((num, i) => {
+            const hit = isChecked && !!matchedBonusSet?.has(num);
+            return (
+              <NumberBall key={`b${i}`} value={num} variant={hit ? 'bonus' : 'muted'} size={34} />
+            );
+          })}
+          {coupon.superStar != null ? (
+            <NumberBall
+              value={coupon.superStar}
+              variant={isChecked && coupon.matchedSuperStar ? 'star' : 'muted'}
+              size={34}
+            />
+          ) : null}
         </View>
-
-        {coupon.bonus && coupon.bonus.length > 0 ? (
-          <View style={s.ticketBalls}>
-            {coupon.bonus.map((num, i) => {
-              if (!isChecked) return <NumberBall key={i} value={num} variant="muted" size={36} />;
-              const hit = matchedBonusSet?.has(num);
-              return <NumberBall key={i} value={num} variant={hit ? 'bonus' : 'muted'} size={36} />;
-            })}
-          </View>
-        ) : null}
-
-        {coupon.superStar != null ? (
-          <View style={s.ticketBalls}>
-            {!isChecked ? (
-              <NumberBall value={coupon.superStar} variant="muted" size={36} />
-            ) : (
-              <NumberBall value={coupon.superStar} variant={coupon.matchedSuperStar ? 'star' : 'muted'} size={36} />
-            )}
-          </View>
-        ) : null}
 
         <View style={s.ticketActions}>
           <PressableScale
@@ -1124,7 +1122,8 @@ function makeStyles(theme: AppTheme) {
     },
     pendingPillText: { ...ty.caption, fontFamily: theme.font.semibold, color: c.text3 },
     perforation: { borderTopWidth: 1, borderStyle: 'dashed', marginHorizontal: -16, marginBottom: 14 },
-    ticketBalls: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 8 },
+    ticketBalls: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginBottom: 8 },
+    ticketPlus: { ...ty.bodySemibold, color: c.text3, marginHorizontal: 1 },
 
     ticketActions: { flexDirection: 'row', gap: 8, marginTop: 10, alignItems: 'center' },
     historyBtn: {

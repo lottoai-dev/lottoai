@@ -145,13 +145,9 @@ function buildMainLabel(input: MatchDisplayInput): string {
   }
 
   if (game === 'Şans Topu') {
-    if (mainMatchCount === 5 && bonusHit) return '5+1 tutturdu';
-    if (mainMatchCount > 0 || bonusHit) {
-      const parts: string[] = [];
-      if (mainMatchCount > 0) parts.push(`${mainMatchCount} ana`);
-      if (bonusHit) parts.push('bonus');
-      return `${parts.join(' + ')} tuttu`;
-    }
+    // Resmi kategori adlarıyla: "2+1 tutturdu", "0+1 tutturdu", "3 tutturdu".
+    if (bonusHit) return `${mainMatchCount}+1 tutturdu`;
+    if (mainMatchCount > 0) return `${mainMatchCount} tutturdu`;
     return 'Tutmadı';
   }
 
