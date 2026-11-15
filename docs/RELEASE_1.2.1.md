@@ -1,0 +1,65 @@
+# 1.2.1 yayın listesi
+
+Sürüm `app.json` → `1.2.1` (commit `829fe1d`). Build numaraları EAS `autoIncrement` ile artar.
+
+## 1. Telefonda son kontrol (dev build + Metro)
+
+- [ ] Ana sayfa: tema, özet kutuları, "Yeni" rozeti, bekleyen büyük ikramiye satırı
+- [ ] Kolon Üret ve Lota: kaydet → üstte kısa bildirim, buton "Kaydedildi" olur
+- [ ] Kolonlarım: bekleyen kolonda "… çekilişi" satırı, sonuç penceresi (tarih, +1, SüperStar)
+- [ ] Geçmiş performans: kategoriler, SüperStar kategorileri, "En iyi"
+- [ ] Sonuçlar → İstatistik: Küçük/Büyük, eşit filtre satırları
+- [ ] Sonuçlar → Analiz: top ızgarası, "Son çekilişi seç", ortalama karşılaştırması
+- [ ] Profil: yeni düzen, "Uygulamayı değerlendir", Pro satırı
+- [ ] Hatırlatıcılar ve SSS'den geri dönüş
+
+## 2. Mağaza ekran görüntüleri
+
+Ham görüntüler (iPhone, 1.2.1) → `store-screenshots/raw/`. Şablon:
+`store-screenshots/design/slide.html`. 6 slayt: Ana Sayfa, Kolon Üret (filtreler),
+Sonuçlar → İstatistik, Kolonlarım, Lota, Pro. App Store 1284×2778; Play için ayrı
+boyut (en fazla 2:1).
+
+## 3. Build ve gönderim
+
+```bash
+eas build --platform all --profile production
+```
+
+```bash
+eas submit --platform ios --profile production --latest
+```
+
+```bash
+eas submit --platform android --profile production --latest
+```
+
+Android `production` kanalına taslak olarak gider; Play Console'da yayınla.
+iOS: sürüm sayfasında yeni build'i seç, "Manually release" ile gönder.
+İki mağazada aynı gün yayınla.
+
+## 4. Yenilikler metni
+
+### App Store (Yenilikler)
+
+```
+• Kolonlarım: Her kolon, kaydedildiği andan sonraki ilk çekilişle kontrol edilir. Bekleyen kolonda hangi çekilişi beklediği yazar.
+• SüperStar eşleştirmesi düzeltildi; kayıtlı Çılgın Sayısal kolonların yeniden kontrol edilir.
+• Geçmiş performans yenilendi: tutuşlar ikramiye kategorilerine göre (ör. 4+1, 5+1), SüperStar kategorileri ve kaç çekilişte ikramiye kazanacağı.
+• Sayı analizi: sayıları toplara dokunarak seç; sonuçlar ortalamayla karşılaştırılır.
+• Yeni ücretsiz istatistik: Küçük/Büyük dağılımı.
+• Kolon kaydederken kısa onay bildirimi; kaydedilen kolon iki kez kaydedilmez.
+• Kolon sonucu penceresinde Şans Topu +1 sayısı ve kontrol edilen çekilişin tarihi.
+• Daha açık renkli koyu tema, sadeleştirilmiş Profil ve birçok küçük düzeltme.
+```
+
+### Google Play (en fazla 500 karakter)
+
+```
+• Kolonlar kaydedildikten sonraki ilk çekilişle kontrol edilir; bekleyen kolonda hangi çekiliş beklendiği yazar.
+• SüperStar eşleştirmesi düzeltildi.
+• Geçmiş performans ikramiye kategorileriyle yenilendi.
+• Sayı analizi: toplara dokunarak seç.
+• Yeni istatistik: Küçük/Büyük.
+• Kaydetme onayı, yeni tema ve küçük düzeltmeler.
+```
