@@ -2,7 +2,7 @@
   "expo": {
     "name": "LottoAI",
     "slug": "luckypick",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "orientation": "portrait",
     "icon": "./assets/images/LottoAI-AppStore-1024.png",
     "userInterfaceStyle": "automatic",
