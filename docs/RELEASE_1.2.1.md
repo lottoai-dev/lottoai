@@ -33,6 +33,10 @@ boyut (en fazla 2:1).
 > **İncelemeye gönderildi (16 Kas 2026):** App Store (görseller 6,3" bölümüne, App Review
 > notları 1.2.1'e göre güncellendi, "Manually release") ve Google Play (sürüm notu,
 > telefon görselleri; yönetilen yayınlama). İki mağaza onaylayınca aynı gün yayınla.
+>
+> **Android yayında (16 Kas 2026):** Play onayı geldi; iPhone'da TestFlight build 10 ile
+> kontrol edildikten sonra Android 1.2.1 (14) yayınlandı. iOS 1.2.1 (10) incelemede;
+> onaylanınca "Release This Version" ile elle yayınlanacak.
 
 ```bash
 eas build --platform all --profile production
