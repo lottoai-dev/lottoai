@@ -25,7 +25,10 @@ boyut (en fazla 2:1).
 > **Durum (16 Kas 2026):** Build'ler commit `8ebd9cd`'den alındı: iOS 1.2.1 (10),
 > Android 1.2.1 (sürüm kodu 14). İkisi de `eas submit` ile yüklendi; iOS App Store
 > Connect'e, Android production kanalına taslak olarak. Mağaza görselleri:
-> `store-screenshots/1.2.1/ios` ve `store-screenshots/1.2.1/play` (açık tema, gerçek çerçeve).
+> `store-screenshots/1.2.1/` (açık tema, gerçek çerçeve). App Store Connect:
+> "iPhone with Dynamic Island (medium display)" (zorunlu) → `ios-6.3` (1206×2622);
+> "iPhone with Dynamic Island (large display)" (isteğe bağlı) → `ios-6.9` (1320×2868).
+> Google Play telefon → `play` (1242×2208).
 
 ```bash
 eas build --platform all --profile production

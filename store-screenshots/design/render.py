@@ -4,7 +4,9 @@ Kullanım (repo kökünden):
     python -I store-screenshots/design/render.py 1.2.1
 
 Girdi : store-screenshots/raw/NN-ad.png  (iPhone'un ham ekran görüntüleri)
-Çıktı : store-screenshots/<sürüm>/ios/NN-ad.png   1284 x 2778 (App Store 6.5")
+Çıktı : store-screenshots/<sürüm>/ios-6.3/NN-ad.png 1206 x 2622 (App Store, zorunlu)
+        store-screenshots/<sürüm>/ios-6.9/NN-ad.png 1320 x 2868 (App Store, isteğe bağlı)
+        store-screenshots/<sürüm>/ios-6.5/NN-ad.png 1284 x 2778 (App Store, eski 6,5")
         store-screenshots/<sürüm>/play/NN-ad.png  1242 x 2208 (Play, 9:16)
 
 Varsayılan tasarım "light" + B yerleşimi: kırık beyaz zemin, koyu başlık, vurgu
@@ -52,6 +54,23 @@ FRAMED = {
     # B: kesim alt menünün hemen üstünden geçer (yarım "+" butonu görünmesin).
     "B": {"ios": dict(dw=1240, dtop=770), "play": dict(dw=1000, dtop=585)},
 }
+
+# App Store iPhone boyutları. Tasarım 1284 genişlikte (6,5") yapıldı; diğerleri
+# aynı oranda ölçeklenir. App Store Connect'te zorunlu bölüm "iPhone with Dynamic
+# Island (medium display)" = 6,3" (1206 x 2622); 6,9" (1320 x 2868) isteğe bağlı.
+IOS_SIZES = {"ios-6.3": (1206, 2622), "ios-6.9": (1320, 2868), "ios-6.5": (1284, 2778)}
+
+
+def _scaled(d: dict, k: float, skip=("w", "h", "ps")) -> dict:
+    return {key: (v if key in skip else round(v * k)) for key, v in d.items()}
+
+
+for _name, (_w, _h) in IOS_SIZES.items():
+    _k = _w / 1284
+    LAYOUTS[_name] = {**_scaled(LAYOUTS["ios"], _k), "w": _w, "h": _h, "ps": LAYOUTS["ios"]["ps"] * _k}
+    for _v in FRAMED.values():
+        _v[_name] = _scaled(_v["ios"], _k)
+del LAYOUTS["ios"]
 
 TEMPLATE = """<!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><title>Store slide</title>
