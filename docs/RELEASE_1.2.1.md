@@ -22,6 +22,11 @@ boyut (en fazla 2:1).
 
 ## 3. Build ve gönderim
 
+> **Durum (16 Kas 2026):** Build'ler commit `8ebd9cd`'den alındı: iOS 1.2.1 (10),
+> Android 1.2.1 (sürüm kodu 14). İkisi de `eas submit` ile yüklendi; iOS App Store
+> Connect'e, Android production kanalına taslak olarak. Mağaza görselleri:
+> `store-screenshots/1.2.1/ios` ve `store-screenshots/1.2.1/play` (açık tema, gerçek çerçeve).
+
 ```bash
 eas build --platform all --profile production
 ```
