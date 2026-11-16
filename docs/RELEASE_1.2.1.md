@@ -29,6 +29,10 @@ boyut (en fazla 2:1).
 > "iPhone with Dynamic Island (medium display)" (zorunlu) → `ios-6.3` (1206×2622);
 > "iPhone with Dynamic Island (large display)" (isteğe bağlı) → `ios-6.9` (1320×2868).
 > Google Play telefon → `play` (1242×2208).
+>
+> **İncelemeye gönderildi (16 Kas 2026):** App Store (görseller 6,3" bölümüne, App Review
+> notları 1.2.1'e göre güncellendi, "Manually release") ve Google Play (sürüm notu,
+> telefon görselleri; yönetilen yayınlama). İki mağaza onaylayınca aynı gün yayınla.
 
 ```bash
 eas build --platform all --profile production
