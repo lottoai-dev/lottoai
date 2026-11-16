@@ -4,9 +4,7 @@ Kullanım (repo kökünden):
     python -I store-screenshots/design/render.py 1.2.1
 
 Girdi : store-screenshots/raw/NN-ad.png  (iPhone'un ham ekran görüntüleri)
-Çıktı : store-screenshots/<sürüm>/ios-6.3/NN-ad.png 1206 x 2622 (App Store, zorunlu)
-        store-screenshots/<sürüm>/ios-6.9/NN-ad.png 1320 x 2868 (App Store, isteğe bağlı)
-        store-screenshots/<sürüm>/ios-6.5/NN-ad.png 1284 x 2778 (App Store, eski 6,5")
+Çıktı : store-screenshots/<sürüm>/ios/NN-ad.png   1206 x 2622 (App Store, 6,3")
         store-screenshots/<sürüm>/play/NN-ad.png  1242 x 2208 (Play, 9:16)
 
 Varsayılan tasarım "light" + B yerleşimi: kırık beyaz zemin, koyu başlık, vurgu
@@ -17,6 +15,8 @@ raw/NN-ad.png kullanılır. Render: başsız Microsoft Edge.
 
 import html
 import pathlib
+import shutil
+import tempfile
 import subprocess
 import sys
 
@@ -55,22 +55,23 @@ FRAMED = {
     "B": {"ios": dict(dw=1240, dtop=770), "play": dict(dw=1000, dtop=585)},
 }
 
-# App Store iPhone boyutları. Tasarım 1284 genişlikte (6,5") yapıldı; diğerleri
-# aynı oranda ölçeklenir. App Store Connect'te zorunlu bölüm "iPhone with Dynamic
-# Island (medium display)" = 6,3" (1206 x 2622); 6,9" (1320 x 2868) isteğe bağlı.
-IOS_SIZES = {"ios-6.3": (1206, 2622), "ios-6.9": (1320, 2868), "ios-6.5": (1284, 2778)}
+# App Store: yalnızca zorunlu bölüm "iPhone with Dynamic Island (medium display)"
+# = 6,3" (1206 x 2622). Apple diğer iPhone boyutlarını bundan kendisi oluşturur.
+# Tasarım 1284 genişlikte yapıldı; aynı oranda ölçeklenir.
+IOS_SIZES = {"ios": (1206, 2622)}
 
 
 def _scaled(d: dict, k: float, skip=("w", "h", "ps")) -> dict:
     return {key: (v if key in skip else round(v * k)) for key, v in d.items()}
 
 
+_IOS_BASE = LAYOUTS.pop("ios")
+_FRAMED_BASE = {variant: sizes.pop("ios") for variant, sizes in FRAMED.items()}
 for _name, (_w, _h) in IOS_SIZES.items():
     _k = _w / 1284
-    LAYOUTS[_name] = {**_scaled(LAYOUTS["ios"], _k), "w": _w, "h": _h, "ps": LAYOUTS["ios"]["ps"] * _k}
-    for _v in FRAMED.values():
-        _v[_name] = _scaled(_v["ios"], _k)
-del LAYOUTS["ios"]
+    LAYOUTS[_name] = {**_scaled(_IOS_BASE, _k), "w": _w, "h": _h, "ps": _IOS_BASE["ps"] * _k}
+    for _variant, _base in _FRAMED_BASE.items():
+        FRAMED[_variant][_name] = _scaled(_base, _k)
 
 TEMPLATE = """<!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><title>Store slide</title>
@@ -178,8 +179,14 @@ def device_html(name: str, store: str, variant: str) -> tuple[str, str]:
 
 
 def render(version: str, variant: str = "B", only: str | None = None, theme: str = "light") -> None:
-    work = SHOTS / version / "_html"
-    work.mkdir(parents=True, exist_ok=True)
+    work = pathlib.Path(tempfile.mkdtemp(prefix="lottoai-slides-"))  # geçici HTML; sonda silinir
+    try:
+        _render_all(version, variant, only, theme, work)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def _render_all(version: str, variant: str, only: str | None, theme: str, work: pathlib.Path) -> None:
     for store, lay in LAYOUTS.items():
         out_dir = SHOTS / version / store
         out_dir.mkdir(parents=True, exist_ok=True)

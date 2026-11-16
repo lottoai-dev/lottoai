@@ -26,8 +26,8 @@ boyut (en fazla 2:1).
 > Android 1.2.1 (sürüm kodu 14). İkisi de `eas submit` ile yüklendi; iOS App Store
 > Connect'e, Android production kanalına taslak olarak. Mağaza görselleri:
 > `store-screenshots/1.2.1/` (açık tema, gerçek çerçeve). App Store Connect:
-> "iPhone with Dynamic Island (medium display)" (zorunlu) → `ios-6.3` (1206×2622);
-> "iPhone with Dynamic Island (large display)" (isteğe bağlı) → `ios-6.9` (1320×2868).
+> "iPhone with Dynamic Island (medium display)" (zorunlu) → `ios` (1206×2622); diğer
+> iPhone boyutlarını Apple bundan otomatik oluşturur.
 > Google Play telefon → `play` (1242×2208).
 >
 > **İncelemeye gönderildi (16 Kas 2026):** App Store (görseller 6,3" bölümüne, App Review
