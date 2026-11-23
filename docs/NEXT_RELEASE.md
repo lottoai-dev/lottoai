@@ -1,0 +1,31 @@
+# Sonraki sürüm (1.2.2 / 1.3) — yapılacaklar
+
+1.2.1 iki mağazada yayında (Kasım 2026). Sonraki sürüm hazırlanırken bu liste
+kontrol edilir; biten madde silinir ya da işaretlenir.
+
+## Gönderim öncesi zorunlu (App Store Connect)
+
+- [ ] **Yaş derecelendirmesi** (App Information → Age Ratings). Yalnızca
+      düzenlenebilir bir iOS sürümü varken değişir; son tarih **15 Ocak 2027**.
+  - [ ] **Shared Location** → **NO** (yeni soru, cevapsız; uygulama konum izni istemiyor).
+  - [ ] **Advertising** → **NO** (AdMob döneminden **YES** kalmış; reklamlar 1.2.0'da kaldırıldı).
+  - [ ] Flört / tanışma (Dating) sorusu → **NO** (sihirbazın sonraki adımlarında).
+  - [ ] Diğer cevaplar değişmesin; kumar ile ilgili cevap aynı kalsın.
+- [ ] App Review notları: yeni sürümün değişiklikleriyle güncelle (1.2.1 notu şablon olarak kullanılabilir).
+- [ ] Mağaza görselleri gerekiyorsa: `store-screenshots/design/render.py` (bkz. 1.2.1 süreci).
+
+## Uygulama iyileştirmeleri (önerilen)
+
+- [ ] Kolonlarım'a oyun filtresi (Tümü · Çılgın · Süper · Şans · On Numara) ve "Kazananlar" filtresi
+- [ ] Ana sayfada "bu çekilişte N kolonun var" bilgisi
+- [ ] Sayı analizinde dönem seçimi (Son 10 / 50 / 100 / Tümü)
+- [ ] Yeni istatistikler: Birlikte çıkanlar (Pro adayı), Onluk grupları, Tekrar edenler
+- [ ] Kolonlarım'da toplu temizlik (ikramiyesiz eski kolonlar)
+- [ ] 1.3: kolonların buluta yedeklenmesi
+
+## Kod taramasından kalanlar (15 Kas 2026)
+
+- [ ] Saat hesapları telefonun saat dilimine bağlı (geri sayım, "bugün kaç çekiliş", hatırlatıcılar); Türkiye saatine sabitlenmeli
+- [ ] `notify_draw_insert` fonksiyonunda service_role anahtarı düz metin; vault'a taşı ve anahtarı yenile (diğer fonksiyonlara etkisi ayrıca planlanmalı)
+- [ ] `purge_old_records` herkes tarafından çağrılabiliyor; yalnız service_role'e aç
+- [ ] Kullanılmayan `fetch-draws` Edge Function'ı panelden sil
