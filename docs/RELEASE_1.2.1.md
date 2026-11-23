@@ -37,6 +37,9 @@ boyut (en fazla 2:1).
 > **Android yayında (16 Kas 2026):** Play onayı geldi; iPhone'da TestFlight build 10 ile
 > kontrol edildikten sonra Android 1.2.1 (14) yayınlandı. iOS 1.2.1 (10) incelemede;
 > onaylanınca "Release This Version" ile elle yayınlanacak.
+>
+> **Tamamlandı:** iOS 1.2.1 (10) de App Store'da yayında (durum 23 Kas 2026'da
+> kaydedildi). 1.2.1 iki mağazada da yayında.
 
 ```bash
 eas build --platform all --profile production
