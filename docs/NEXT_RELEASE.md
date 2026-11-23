@@ -18,6 +18,15 @@ kontrol edilir; biten madde silinir ya da işaretlenir.
 - [ ] App Review notları: yeni sürümün değişiklikleriyle güncelle (1.2.1 notu şablon olarak kullanılabilir).
 - [ ] Mağaza görselleri gerekiyorsa: `store-screenshots/design/render.py` (bkz. 1.2.1 süreci).
 
+## Android manifest (Play uyarısı, 1.2.2 gönderiminde görüldü)
+
+- [ ] `android.hardware.screen.portrait` ve `android.hardware.wifi` manifest'te zorunlu
+      (`required="true"`) görünüyor; Play bazı tablet, Chromebook ve Android XR cihazlarda
+      yüklemeyi engelliyor. Kaynaklar: `app.json` → `"orientation": "portrait"` ve
+      `@react-native-community/netinfo`. Bir config plugin ile ikisini
+      `<uses-feature android:required="false" />` yap; uygulama dikey kalmaya devam eder.
+      Build sonrası AAB manifest'inde kontrol et.
+
 ## Uygulama iyileştirmeleri (önerilen)
 
 - [ ] Kolonlarım'a oyun filtresi (Tümü · Çılgın · Süper · Şans · On Numara) ve "Kazananlar" filtresi
