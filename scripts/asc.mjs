@@ -21,9 +21,13 @@ function b64url(input) {
   return Buffer.from(input).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
 }
 
-/** ES256 imzalı, 20 dakika geçerli JWT (Apple'ın üst sınırı). */
-export function ascToken() {
-  const cfg = JSON.parse(readFileSync(CONFIG, 'utf8'));
+/**
+ * ES256 imzalı, 20 dakika geçerli JWT (Apple'ın üst sınırı).
+ * `which`: 'main' (App Manager) ya da 'reports' (Sales and Reports, yalnız rapor okur).
+ */
+export function ascToken(which = 'main') {
+  const root = JSON.parse(readFileSync(CONFIG, 'utf8'));
+  const cfg = which === 'reports' ? { ...root, ...root.reports } : root;
   const key = createPrivateKey(readFileSync(cfg.privateKeyPath, 'utf8'));
   const now = Math.floor(Date.now() / 1000);
   const header = b64url(JSON.stringify({ alg: 'ES256', kid: cfg.keyId, typ: 'JWT' }));
@@ -32,11 +36,20 @@ export function ascToken() {
   return `${header}.${payload}.${b64url(sig)}`;
 }
 
+/** Rapor uçları (satış, finans, analiz) rapor anahtarıyla, diğerleri ana anahtarla. */
+function keyFor(path) {
+  return /\/v1\/(salesReports|financeReports|analyticsReport)|\/analyticsReportRequests/.test(path) ? 'reports' : 'main';
+}
+
+export function vendorNumber() {
+  return JSON.parse(readFileSync(CONFIG, 'utf8')).vendorNumber;
+}
+
 export async function asc(method, path, body) {
   const res = await fetch(path.startsWith('http') ? path : API + path, {
     method,
     headers: {
-      Authorization: `Bearer ${ascToken()}`,
+      Authorization: `Bearer ${ascToken(keyFor(path))}`,
       ...(body ? { 'Content-Type': 'application/json' } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
