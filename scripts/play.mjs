@@ -22,6 +22,8 @@ const KEY_FILE = join(homedir(), '.lottoai-keys', 'play-service-account.json');
 const SCOPES = [
   'https://www.googleapis.com/auth/androidpublisher',
   'https://www.googleapis.com/auth/playdeveloperreporting',
+  // Play'in toplu raporları (yükleme, puan istatistikleri) Cloud Storage'da durur.
+  'https://www.googleapis.com/auth/devstorage.read_only',
 ].join(' ');
 const BASES = {
   androidpublisher: 'https://androidpublisher.googleapis.com/androidpublisher/',
