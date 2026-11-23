@@ -6,6 +6,12 @@ Sürüm `app.json` → `1.2.2`. İçerik: kimliksiz kullanım ölçümü (`lib/a
 
 ## 1. Build ve gönderim
 
+> **Durum (23 Kas 2026):** Build'ler `eae2d09`'dan: iOS 1.2.2 (11), Android 1.2.2 (15); ikisi de
+> yüklendi. App Privacy (Product Interaction → Analytics eklendi) ve Play Veri güvenliği
+> (Uygulama etkileşimleri → Analiz) güncellendi. App Store 1.2.2 sürümü API ile hazırlandı:
+> What's New, yaş derecelendirmesi (Advertising/Shared Location/Dating = No), App Review
+> notu 1. madde, build 11 bağlandı, Manual release.
+
 ```bash
 eas build --platform all --profile production --non-interactive --no-wait
 ```
