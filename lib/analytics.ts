@@ -165,10 +165,18 @@ function onAppStateChange(state: AppStateStatus) {
   }
 }
 
-/** Uygulama açılışında bir kez çağrılır (app/_layout.tsx). */
+let initialized = false;
+
+/**
+ * Uygulama açılışında çağrılır (app/_layout.tsx). Geliştirme modunda efektler iki
+ * kez çalışabildiği için yalnızca ilk çağrı oturum başlatır ve dinleyici kurar.
+ */
 export function initAnalytics(): () => void {
-  if (!ready) ready = load();
+  if (initialized) return () => {};
+  initialized = true;
+  ready = load();
   track({ name: 'session_start' });
-  const sub = AppState.addEventListener('change', onAppStateChange);
-  return () => sub.remove();
+  AppState.addEventListener('change', onAppStateChange);
+  // Dinleyici uygulama ömrü boyunca kalır; kök bileşen yeniden bağlansa da kaldırılmaz.
+  return () => {};
 }
