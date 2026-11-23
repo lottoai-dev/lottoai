@@ -10,6 +10,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { AlertProvider } from '../contexts/AlertContext';
+import { initAnalytics, track } from '../lib/analytics';
 import { AuthProvider } from '../contexts/AuthContext';
 import { BildirimProvider, useBildirim, type AddBildirimInput } from '../contexts/BildirimContext';
 import { ProProvider } from '../contexts/ProContext';
@@ -130,6 +131,9 @@ function RootContent() {
   const responseListener = useRef<any>(null);
   const { addBildirim } = useBildirim();
 
+  // Kimliksiz kullanım ölçümü: açılışta oturum başlar, arka plana geçince gönderilir.
+  useEffect(() => initAnalytics(), []);
+
   // Fontları beklemeden hemen bildirimleri yükle
   useEffect(() => {
     fetchUnreadNotifications(addBildirim);
@@ -224,6 +228,7 @@ function RootContent() {
         createdAt: notificationDateToIso(response.notification.date),
       });
       const { screen } = data ?? {};
+      track({ name: 'notification_opened', props: { screen: String(screen ?? 'none') } });
       if (screen === 'saved') router.push('/(tabs)/saved');
       else if (screen === 'generate') router.push('/(tabs)/generate');
     });
@@ -238,6 +243,7 @@ function RootContent() {
       const { data, title, body } = response.notification.request.content;
       if (!title && !body) return;
       const { screen } = data ?? {};
+      track({ name: 'notification_opened', props: { screen: String(screen ?? 'none') } });
       if (screen === 'saved') router.push('/(tabs)/saved');
       else if (screen === 'generate') router.push('/(tabs)/generate');
     });

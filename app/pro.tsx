@@ -10,7 +10,7 @@
 //   "Satın alımları geri yükle", Kullanım Şartları ve Gizlilik bağlantıları.
 // - Dil: kullanım ve istatistik. Kazanma şansı / tahmin iması YOK.
 
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -23,6 +23,7 @@ import { AppTheme } from '../constants/theme';
 import { useAlert } from '../contexts/AlertContext';
 import { useAuth } from '../contexts/AuthContext';
 import { usePro } from '../contexts/ProContext';
+import { track } from '../lib/analytics';
 import { featureDailyLimit } from '../lib/featureQuota';
 import { softHaptic } from '../lib/haptics';
 import { CheckIcon, CloseIcon, LotaMark } from '../lib/icons';
@@ -62,6 +63,7 @@ export default function ProScreen() {
   // iOS'ta modal sayfa kartı durum çubuğunun altından başlar; güvenli alanı tekrar eklemek boşluk bırakır.
   const topPad = Platform.OS === 'ios' ? 12 : insets.top + 6;
   const router = useRouter();
+  const { from } = useLocalSearchParams<{ from?: string }>();
   const theme = useTheme();
   const c = theme.colors;
   const s = useMemo(() => makeStyles(theme), [theme]);
@@ -108,6 +110,13 @@ export default function ProScreen() {
     void loadOffer();
   }, [loadOffer]);
 
+  // Pro ekranının nereden açıldığı: hangi giriş noktası satın almaya dönüşüyor?
+  useEffect(() => {
+    track({ name: 'paywall_viewed', props: { from: typeof from === 'string' && from ? from : 'unknown' } });
+    // Yalnızca açılışta bir kez.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     if (isPro) void getProSubscriptionInfo().then(setSubInfo);
   }, [isPro]);
@@ -129,13 +138,18 @@ export default function ProScreen() {
       return;
     }
     setBusy('purchase');
+    track({ name: 'purchase_started', props: { plan: plan.kind } });
     try {
       const result = await purchaseProPlan(plan);
-      if (result.status === 'cancelled') return;
+      if (result.status === 'cancelled') {
+        track({ name: 'purchase_cancelled', props: { plan: plan.kind } });
+        return;
+      }
       if (result.status === 'error') {
         alertAfterStoreSheet('Satın alma tamamlanamadı', 'Ödeme alınmadı. Birazdan tekrar dener misin?');
         return;
       }
+      track({ name: 'purchase_completed', props: { plan: plan.kind } });
       await refresh();
       if (result.isPro) {
         setSuccess('purchased');

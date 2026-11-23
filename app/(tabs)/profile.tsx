@@ -249,7 +249,7 @@ export default function ProfileScreen() {
             color={c.brand}
             title={isPro ? 'LottoAI Pro aktif' : "LottoAI Pro'ya geç"}
             sub={isPro ? 'Aboneliği görüntüle ve yönet' : 'Sınırsız kullanım, gelişmiş istatistik'}
-            onPress={() => router.push('/pro' as never)}
+            onPress={() => router.push('/pro?from=profile' as never)}
           />
           <MenuRow
             Icon={BellIcon}

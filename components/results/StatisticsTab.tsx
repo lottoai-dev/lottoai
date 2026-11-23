@@ -22,6 +22,7 @@ import { GameEmblem } from '../../lib/emblems';
 import { getGameAccentColor, type Game } from '../../lib/games';
 import { softHaptic } from '../../lib/haptics';
 import { DiceIcon, LockIcon, LotaMark } from '../../lib/icons';
+import { track } from '../../lib/analytics';
 import { safeQuery, supabase } from '../../lib/supabase';
 import { useTheme } from '../../lib/theme';
 import { AppButton } from '../ui/app-button';
@@ -306,7 +307,10 @@ export function StatisticsTab({ game, refreshKey = 0 }: { game: Game; refreshKey
                 <Pressable
                   key={tab.key}
                   onPress={() => {
-                    if (!active) softHaptic();
+                    if (!active) {
+                      softHaptic();
+                      track({ name: 'stats_tab', props: { tab: tab.key, game: game.id } });
+                    }
                     setActiveTab(tab.key);
                   }}
                   style={[s.subtab, s.subtabInner, { backgroundColor: active ? mainColor : c.surface }]}
@@ -337,7 +341,7 @@ export function StatisticsTab({ game, refreshKey = 0 }: { game: Game; refreshKey
                 label="Pro ile aç"
                 onPress={() => {
                   softHaptic();
-                  router.push('/pro' as never);
+                  router.push(`/pro?from=stats_${activeTab}` as never);
                 }}
                 iconLeft={(color, size) => <LotaMark color={color} size={size} />}
                 style={{ marginTop: 14, alignSelf: 'stretch' }}

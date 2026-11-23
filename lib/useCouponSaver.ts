@@ -4,6 +4,8 @@ import { useCallback, useRef, useState } from 'react';
 
 import { useAlert } from '../contexts/AlertContext';
 import { useAuth } from '../contexts/AuthContext';
+import { track } from './analytics';
+import { getGameByName } from './games';
 import {
   couponEntryKey,
   isDuplicateCoupon,
@@ -35,6 +37,7 @@ export function useCouponSaver() {
       setSaving(true);
       try {
         await persistSavedCoupon(entry);
+        track({ name: 'coupon_saved', props: { game: getGameByName(entry.game)?.id ?? entry.game } });
         setSavedKey(couponEntryKey(entry));
         showToast("Kolonun Kolonlarım'a eklendi.", { label: 'Git', onPress: goToSaved });
       } catch {
@@ -78,8 +81,12 @@ export function useCouponSaver() {
 
   /** Geçmişten toplu kayıt sonrası kısa bildirim. */
   const notifyBulkSaved = useCallback(
-    (savedCount: number) => {
+    (savedCount: number, game?: string) => {
       if (savedCount > 0) {
+        track({
+          name: 'coupons_saved_bulk',
+          props: { game: (game && getGameByName(game)?.id) || game || 'unknown', count: savedCount },
+        });
         showToast(`${savedCount} kolon Kolonlarım'a eklendi.`, { label: 'Git', onPress: goToSaved });
       } else {
         showToast('Geçmişteki kolonlar zaten kayıtlıydı. Liste temizlendi.');

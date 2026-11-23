@@ -17,6 +17,7 @@ import { AppTheme } from '../../constants/theme';
 import { drawDayIso, isRecentDraw } from '../../lib/couponDraw';
 import GameSelector from '../../lib/GameSelector';
 import { getDefaultCountry, getGameAccentColor, getGamesByCountry, type Game } from '../../lib/games';
+import { track } from '../../lib/analytics';
 import { supabase } from '../../lib/supabase';
 import { useTheme } from '../../lib/theme';
 
@@ -54,9 +55,13 @@ export default function ResultsHub() {
   const selectedAccent = getGameAccentColor(selectedGame.id);
   const lastBadgeCheckRef = useRef(0);
 
-  const switchSegment = useCallback((next: string) => {
-    setSegment(next as Segment);
-  }, []);
+  const switchSegment = useCallback(
+    (next: string) => {
+      setSegment(next as Segment);
+      track({ name: 'results_tab', props: { tab: next, game: selectedGame.id } });
+    },
+    [selectedGame.id],
+  );
 
   useEffect(() => {
     if (params.game) {

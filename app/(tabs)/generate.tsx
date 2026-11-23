@@ -28,6 +28,7 @@ import { useAlert } from '../../contexts/AlertContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePro } from '../../contexts/ProContext';
 import { mainBallLayout } from '../../lib/ballLayout';
+import { track } from '../../lib/analytics';
 import { persistSavedCoupons } from '../../lib/saveCoupon';
 import { useCouponSaver } from '../../lib/useCouponSaver';
 import { GameEmblem } from '../../lib/emblems';
@@ -411,6 +412,10 @@ export default function GenerateScreen() {
     if (hasActiveFilters(filters)) {
       void recordFeatureUsage('filtered_coupon');
     }
+    track({
+      name: 'coupon_generated',
+      props: { game: selectedGame.id, source: 'generate', filtered: hasActiveFilters(filters) },
+    });
 
     void recordGoodMoment();
   };
@@ -458,6 +463,7 @@ export default function GenerateScreen() {
     try {
       const status = await getFeatureQuotaStatus('filtered_coupon', { isPro });
       if (status.exhausted) {
+        track({ name: 'quota_exhausted', props: { feature: 'filtered_coupon' } });
         setQuotaCardVisible(true);
         return;
       }
@@ -566,7 +572,7 @@ export default function GenerateScreen() {
         await AsyncStorage.setItem(STORAGE_KEYS.GENERATION_HISTORY, JSON.stringify(updatedHistory));
       }
       setHistoryModal(false);
-      notifyBulkSaved(savedCount);
+      notifyBulkSaved(savedCount, selectedGame.name);
     } catch {
       showAlert('Hata', 'Kolonlar kaydedilemedi.');
     } finally {
@@ -976,7 +982,7 @@ export default function GenerateScreen() {
               onPress={() => {
                 softHaptic();
                 setQuotaCardVisible(false);
-                router.push('/pro' as never);
+                router.push('/pro?from=generate_quota' as never);
               }}
               iconLeft={(color, size) => <LotaMark color={color} size={size} />}
               style={{ marginTop: 6 }}

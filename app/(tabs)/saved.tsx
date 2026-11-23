@@ -38,6 +38,7 @@ import {
     type DrawSnapshot,
 } from '../../lib/couponMatch';
 import { couponSavedAtMs, findDrawForCoupon, pendingDrawLabel } from '../../lib/couponDraw';
+import { track } from '../../lib/analytics';
 import { consumeCouponsDirty } from '../../lib/couponsStore';
 import {
     featureDailyLimit,
@@ -655,8 +656,10 @@ export default function SavedScreen() {
     }
 
     // Aynı kolon aynı gün içinde daha önce açıldıysa kotadan düşme.
+    const gameId = getGameByName(coupon.game)?.id ?? coupon.game;
     const viewedIds = await getViewedHistoryToday(user.id);
     if (viewedIds.includes(id)) {
+      track({ name: 'history_opened', props: { game: gameId } });
       setHistoryModalCoupon(coupon);
       return;
     }
@@ -666,10 +669,12 @@ export default function SavedScreen() {
     setCheckingQuota(null);
 
     if (status.exhausted) {
+      track({ name: 'quota_exhausted', props: { feature: 'report' } });
       setReportQuotaVisible(true);
       return;
     }
 
+    track({ name: 'history_opened', props: { game: gameId } });
     void recordFeatureUsage('report');
     void markHistoryViewedToday(user.id, id);
     setHistoryModalCoupon(coupon);
@@ -683,7 +688,7 @@ export default function SavedScreen() {
   const handleReportQuotaPro = useCallback(() => {
     softHaptic();
     setReportQuotaVisible(false);
-    router.push('/pro' as never);
+    router.push('/pro?from=history_quota' as never);
   }, [router]);
 
   const goGenerate = useCallback(() => {

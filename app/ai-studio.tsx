@@ -52,6 +52,7 @@ import {
 } from '../lib/icons';
 import { generateLotaCoupon, LotaGenerateError } from '../lib/lotaGenerate';
 import { recordGoodMoment } from '../lib/review-prompt';
+import { track } from '../lib/analytics';
 import { persistSavedCoupons } from '../lib/saveCoupon';
 import { useTheme } from '../lib/theme';
 import { useCouponSaver } from '../lib/useCouponSaver';
@@ -164,6 +165,7 @@ export default function AiStudioScreen() {
       setGenId((g) => g + 1);
 
       void recordFeatureUsage('lota');
+      track({ name: 'coupon_generated', props: { game: selectedGame.id, source: 'lota', filtered: false } });
 
       void saveToHistory({
         game: selectedGame.name,
@@ -216,6 +218,7 @@ export default function AiStudioScreen() {
     try {
       const status = await getFeatureQuotaStatus('lota', { isPro });
       if (status.exhausted) {
+        track({ name: 'quota_exhausted', props: { feature: 'lota' } });
         setQuotaCardVisible(true);
         return;
       }
@@ -293,7 +296,7 @@ export default function AiStudioScreen() {
         await AsyncStorage.setItem(STORAGE_KEYS.AI_GENERATION_HISTORY, JSON.stringify(updatedHistory));
       }
       setHistoryModal(false);
-      notifyBulkSaved(savedCount);
+      notifyBulkSaved(savedCount, selectedGame.name);
     } catch {
       showAlert('Hata', 'Kolonlar kaydedilemedi.');
     } finally {
@@ -602,7 +605,7 @@ export default function AiStudioScreen() {
               onPress={() => {
                 softHaptic();
                 setQuotaCardVisible(false);
-                router.push('/pro' as never);
+                router.push('/pro?from=lota_quota' as never);
               }}
               iconLeft={(color, size) => <LotaMark color={color} size={size} />}
               style={{ marginTop: 6 }}

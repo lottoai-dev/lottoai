@@ -18,6 +18,7 @@ import { Text } from '../components/ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '../components/ui/app-button';
+import { track } from '../lib/analytics';
 import { STORAGE_KEYS } from '../constants/storage-keys';
 import { AppTheme } from '../constants/theme';
 import { BrandMark } from '../lib/emblems';
@@ -135,6 +136,7 @@ export default function OnboardingScreen() {
     }
 
     await AsyncStorage.setItem(STORAGE_KEYS.ONBOARDING_COMPLETED, 'true');
+    track({ name: 'onboarding_completed' });
     router.replace('/(tabs)/home');
   };
 

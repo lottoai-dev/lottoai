@@ -26,4 +26,8 @@ export const STORAGE_KEYS = {
      * `serverProCache:{userId}`. Değer: JSON `{ isPro: boolean, at: number }`.
      */
     SERVER_PRO_CACHE_PREFIX: 'serverProCache',
+    /** Ölçüm: telefonda üretilen rastgele kurulum kimliği (hesaba bağlı değil). */
+    ANALYTICS_INSTALL_ID: 'analyticsInstallId',
+    /** Ölçüm: gönderilmeyi bekleyen olaylar (JSON dizi). */
+    ANALYTICS_QUEUE: 'analyticsQueue',
   } as const;
