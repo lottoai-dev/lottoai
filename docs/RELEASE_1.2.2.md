@@ -11,6 +11,7 @@ Sürüm `app.json` → `1.2.2`. İçerik: kimliksiz kullanım ölçümü (`lib/a
 > (Uygulama etkileşimleri → Analiz) güncellendi. App Store 1.2.2 sürümü API ile hazırlandı:
 > What's New, yaş derecelendirmesi (Advertising/Shared Location/Dating = No), App Review
 > notu 1. madde, build 11 bağlandı, Manual release.
+> iOS 1.2.2 API ile incelemeye gönderildi (23 Kas 2026, WAITING_FOR_REVIEW).
 
 ```bash
 eas build --platform all --profile production --non-interactive --no-wait
