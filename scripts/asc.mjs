@@ -51,7 +51,7 @@ export async function asc(method, path, body) {
   return data;
 }
 
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
+if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}`) {
   const [method = 'GET', path, bodyFile] = process.argv.slice(2);
   if (!path) {
     console.error('Kullanım: node scripts/asc.mjs <GET|POST|PATCH|DELETE> <yol> [body.json]');
