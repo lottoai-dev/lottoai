@@ -12,6 +12,8 @@ Sürüm `app.json` → `1.2.2`. İçerik: kimliksiz kullanım ölçümü (`lib/a
 > What's New, yaş derecelendirmesi (Advertising/Shared Location/Dating = No), App Review
 > notu 1. madde, build 11 bağlandı, Manual release.
 > iOS 1.2.2 API ile incelemeye gönderildi (23 Kas 2026, WAITING_FOR_REVIEW).
+> Android 1.2.2 (15) onaylandı ve yayınlandı (23 Kas 2026); Play'in zorunlu donanım özelliği
+> uyarısı bu gönderim için yok sayıldı (düzeltme: NEXT_RELEASE.md).
 
 ```bash
 eas build --platform all --profile production --non-interactive --no-wait
