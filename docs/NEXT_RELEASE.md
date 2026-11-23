@@ -11,6 +11,10 @@ kontrol edilir; biten madde silinir ya da işaretlenir.
   - [ ] **Advertising** → **NO** (AdMob döneminden **YES** kalmış; reklamlar 1.2.0'da kaldırıldı).
   - [ ] Flört / tanışma (Dating) sorusu → **NO** (sihirbazın sonraki adımlarında).
   - [ ] Diğer cevaplar değişmesin; kumar ile ilgili cevap aynı kalsın.
+- [ ] **Kimliksiz kullanım ölçümü (app_events) için gizlilik beyanları:**
+  - [ ] App Store → App Privacy: "Usage Data → Product Interaction" ekle; *Not linked to the user*, *Not used for tracking*, amaç **Analytics**.
+  - [ ] Play → Veri güvenliği: "Uygulama etkinliği → Uygulama etkileşimleri" ekle; toplanır, paylaşılmaz, amaç **Analiz**, kullanıcıyla ilişkilendirilmez.
+  - [ ] Gizlilik politikası (getlottoai.app): kimliksiz kurulum kimliği, olay türleri, 180 gün saklama, üçüncü taraf yok.
 - [ ] App Review notları: yeni sürümün değişiklikleriyle güncelle (1.2.1 notu şablon olarak kullanılabilir).
 - [ ] Mağaza görselleri gerekiyorsa: `store-screenshots/design/render.py` (bkz. 1.2.1 süreci).
 
