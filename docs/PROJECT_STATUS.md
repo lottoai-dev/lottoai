@@ -126,7 +126,7 @@ ayrı blok değil); sürüm notlarına Lota kaldırma ekle.
 | Düşük | `push_tokens` varsayılanı `true`→`false` (tek satır ALTER) |
 | Düşük | `push_tokens` unique constraint hatası (arka planda, UX'i etkilemiyor) |
 | Düşük | Offline kota kartının gecikmeli görünmesi (UX pürüzü) |
-| Düşük | App Store'da büyük harf "IBRAHIM KAYA" görünmesi (Play'de geliştirici adı 23 Kas 2026'da "LottoAI" → "İbrahim Kaya Apps" yapıldı; "İbrahim Kaya" başka geliştiricide) |
+| Düşük | App Store'da büyük harf "IBRAHIM KAYA" görünmesi (Play'de geliştirici adı 23 Kas 2026'da "LottoAI" → "İbrahim Kaya Apps" yapıldı; "İbrahim Kaya" başka geliştiricide). Apple'a 23 Kas 2026'da yazım düzeltme talebi gönderildi (Membership and Account → Account Information Update); cevap bekleniyor |
 | İleride | Dar kapsamlı AI: Kupon üret ekranında tek turluk "cümleyle kolon" (sohbet değil) |
 | İleride | Çekiliş girişinin otomatikleştirilmesi — aşağıya bakınız |
 
