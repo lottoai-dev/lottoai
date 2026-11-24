@@ -34,7 +34,7 @@ Native / Expo uygulaması.
 
 | Platform | Sürüm | Durum |
 | --- | --- | --- |
-| iOS | 1.2.1 | App Store'da yayında (build 10; durum 23 Kas 2026'da kaydedildi) |
+| iOS | 1.2.2 | App Store'da yayında (build 11; 24 Kas 2026) |
 | Android | 1.2.2 | Google Play'de yayında (23 Kas 2026, sürüm kodu 15) |
 | Website | — | getlottoai.app yayında, git + otomatik deploy kurulu |
 | Apple Search Ads | — | Aktif ($25/ay, $0.64 max CPI) |
