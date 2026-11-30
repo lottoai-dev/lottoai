@@ -514,7 +514,8 @@ Deno.serve(async (req) => {
       global: { headers: { Authorization: `Bearer ${jwt}` } },
     });
     const { data: userData, error: userError } = await userClient.auth.getUser(jwt);
-    if (userError || !userData.user) {
+    // Misafir (anonim) oturumlar yalnızca kolon kaydı ve bildirim içindir; Lota hesap ister.
+    if (userError || !userData.user || userData.user.is_anonymous) {
       return json({ error: "Unauthorized" }, 401);
     }
 

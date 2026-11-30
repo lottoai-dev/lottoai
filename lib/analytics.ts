@@ -22,6 +22,9 @@ type GameId = string;
 export type AnalyticsEvent =
   | { name: 'session_start'; props: { lang: string } }
   | { name: 'onboarding_completed' }
+  | { name: 'guest_session_started' }
+  | { name: 'login_prompted'; props: { from: 'history' | 'filtered' | 'lota' | 'pro' | 'account_card' } }
+  | { name: 'account_card'; props: { action: 'shown' | 'tapped' | 'dismissed' } }
   | { name: 'coupon_generated'; props: { game: GameId; source: 'generate' | 'lota'; filtered: boolean } }
   | { name: 'coupon_saved'; props: { game: GameId } }
   | { name: 'coupons_saved_bulk'; props: { game: GameId; count: number } }

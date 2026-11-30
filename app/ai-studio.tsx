@@ -204,6 +204,7 @@ export default function AiStudioScreen() {
   const handleGenerate = async () => {
     if (generatingRef.current) return;
     if (!user) {
+      track({ name: 'login_prompted', props: { from: 'lota' } });
       showAlert('Giriş gerekli', 'Lota ile üretmek için giriş yapman gerekiyor.', [
         { text: 'Vazgeç', style: 'cancel' },
         { text: 'Giriş yap', onPress: () => router.push('/login') },
@@ -273,11 +274,6 @@ export default function AiStudioScreen() {
 
   const handleSaveAllHistory = async () => {
     softHaptic();
-    if (!user) {
-      setHistoryModal(false);
-      router.push('/login' as any);
-      return;
-    }
     setSavingAll(true);
     try {
       const savedCount = await persistSavedCoupons(

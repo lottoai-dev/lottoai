@@ -16,7 +16,7 @@ import {
 
 export function useCouponSaver() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, ensureGuestSession } = useAuth();
   const { showAlert, showToast } = useAlert();
   const busyRef = useRef(false);
   const [saving, setSaving] = useState(false);
@@ -37,6 +37,8 @@ export function useCouponSaver() {
       setSaving(true);
       try {
         await persistSavedCoupon(entry);
+        // Misafir kaydedebilir; sonuç bildirimi için arka planda misafir oturumu açılır.
+        if (!user) void ensureGuestSession();
         track({ name: 'coupon_saved', props: { game: getGameByName(entry.game)?.id ?? entry.game } });
         setSavedKey(couponEntryKey(entry));
         showToast("Kolonun Kolonlarım'a eklendi.", { label: 'Git', onPress: goToSaved });
@@ -47,16 +49,12 @@ export function useCouponSaver() {
         setSaving(false);
       }
     },
-    [goToSaved, showAlert, showToast],
+    [ensureGuestSession, goToSaved, showAlert, showToast, user],
   );
 
   const saveOne = useCallback(
     async (entry: CouponEntry) => {
       if (busyRef.current) return;
-      if (!user) {
-        router.push('/login' as any);
-        return;
-      }
       try {
         const coupons = await loadSavedCoupons();
         if (isDuplicateCoupon(coupons, entry)) {
@@ -76,13 +74,14 @@ export function useCouponSaver() {
       }
       await persist(entry);
     },
-    [persist, router, showAlert, user],
+    [persist, showAlert],
   );
 
   /** Geçmişten toplu kayıt sonrası kısa bildirim. */
   const notifyBulkSaved = useCallback(
     (savedCount: number, game?: string) => {
       if (savedCount > 0) {
+        if (!user) void ensureGuestSession();
         track({
           name: 'coupons_saved_bulk',
           props: { game: (game && getGameByName(game)?.id) || game || 'unknown', count: savedCount },
@@ -92,7 +91,7 @@ export function useCouponSaver() {
         showToast('Geçmişteki kolonlar zaten kayıtlıydı. Liste temizlendi.');
       }
     },
-    [goToSaved, showToast],
+    [ensureGuestSession, goToSaved, showToast, user],
   );
 
   return { saving, saveOne, isSaved, notifyBulkSaved };

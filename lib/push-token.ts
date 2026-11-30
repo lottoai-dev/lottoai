@@ -93,6 +93,21 @@ export async function unregisterPushToken(): Promise<void> {
   }
 }
 
+/**
+ * Misafir oturumdan gerçek hesaba geçmeden ÖNCE çağrılır: girişten sonra misafirin
+ * satırı RLS yüzünden silinemez ve bildirim tercihi kapatılsa bile o satır
+ * bildirim almaya devam ederdi. Giriş başarısız olursa satır bir sonraki
+ * açılışta registerPushToken ile geri yazılır.
+ */
+export async function unregisterGuestPushToken(): Promise<void> {
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user?.is_anonymous) await unregisterPushToken();
+  } catch (err) {
+    logError('unregisterGuestPushToken', err);
+  }
+}
+
 export async function syncNotifyResults(notifyResults: boolean): Promise<void> {
   await registerPushToken({ notifyResults });
 }

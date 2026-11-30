@@ -184,7 +184,9 @@ function statusFromUsed(used: number, limit: number, unlimited: boolean): Featur
  */
 async function getLocalUserId(): Promise<string | null> {
   const { data: { session } } = await supabase.auth.getSession();
-  return session?.user?.id ?? null;
+  // Misafir (anonim) oturum hesap sayılmaz; kotalı özellikler hesap ister.
+  if (!session?.user || session.user.is_anonymous) return null;
+  return session.user.id;
 }
 
 function cacheKey(feature: FeatureKey, userId: string): string {

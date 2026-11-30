@@ -30,4 +30,6 @@ export const STORAGE_KEYS = {
     ANALYTICS_INSTALL_ID: 'analyticsInstallId',
     /** Ölçüm: gönderilmeyi bekleyen olaylar (JSON dizi). */
     ANALYTICS_QUEUE: 'analyticsQueue',
+    /** Kolonlarım'daki misafir "hesap oluştur" kartı kapatıldı mı ('1'). */
+    GUEST_ACCOUNT_CARD_DISMISSED: 'guestAccountCardDismissed',
   } as const;

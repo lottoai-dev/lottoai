@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppButton } from '../../components/ui/app-button';
 import { NumberBall } from '../../components/ui/number-ball';
 import { Segmented } from '../../components/ui/segmented';
+import { GuestAccountCard } from '../../components/saved/GuestAccountCard';
 import { EmptyState, LoadingState } from '../../components/ui/states';
 import { PressableScale } from '../../components/ui/surface';
 import { STORAGE_KEYS } from '../../constants/storage-keys';
@@ -232,14 +233,6 @@ export default function SavedScreen() {
         }
       };
     }, [scheduleWinPrompt]),
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      if (!user) {
-        router.replace('/login' as any);
-      }
-    }, [router, user]),
   );
 
   const loadCoupons = useCallback(async () => {
@@ -483,8 +476,6 @@ export default function SavedScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      if (!user) return;
-
       const needsReload = !hasLoadedRef.current || consumeCouponsDirty();
 
       if (needsReload) {
@@ -502,7 +493,7 @@ export default function SavedScreen() {
       if (couponsRef.current.some(isPendingCoupon)) {
         autoCheckAllPending(false);
       }
-    }, [autoCheckAllPending, loadCoupons, user]),
+    }, [autoCheckAllPending, loadCoupons]),
   );
 
   const handleFilterChange = useCallback((key: string) => {
@@ -651,6 +642,7 @@ export default function SavedScreen() {
     softHaptic();
 
     if (!user) {
+      track({ name: 'login_prompted', props: { from: 'history' } });
       router.push('/login' as any);
       return;
     }
@@ -719,6 +711,7 @@ export default function SavedScreen() {
           </View>
         ) : (
           <>
+            <GuestAccountCard visible={!user} />
             <Segmented options={filterOptions} value={filterStatus} onChange={handleFilterChange} />
 
             <View style={s.topRow}>

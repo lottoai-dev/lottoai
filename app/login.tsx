@@ -19,6 +19,7 @@ import { Text, TextInput } from '../components/ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BrandMark } from '../lib/emblems';
 import { softHaptic } from '../lib/haptics';
+import { unregisterGuestPushToken } from '../lib/push-token';
 import { supabase } from '../lib/supabase';
 import { useTheme } from '../lib/theme';
 
@@ -34,12 +35,12 @@ const PRIVACY_URL = 'https://getlottoai.app/legal';
 
 export default function LoginScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ message?: string }>();
+  const params = useLocalSearchParams<{ message?: string; mode?: string }>();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const c = theme.colors;
 
-  const [mode, setMode] = useState<Mode>('login');
+  const [mode, setMode] = useState<Mode>(params.mode === 'register' ? 'register' : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -98,6 +99,7 @@ export default function LoginScreen() {
 
       // iOS native SDK id_token'a nonce koyar; custom nonce veremediğimiz için
       // Supabase Dashboard → Google → "Skip nonce checks" açık olmalı.
+      await unregisterGuestPushToken();
       const { data, error } = await supabase.auth.signInWithIdToken({
         provider: 'google',
         token: idToken,
@@ -148,6 +150,7 @@ export default function LoginScreen() {
         return;
       }
 
+      await unregisterGuestPushToken();
       const { error } = await supabase.auth.signInWithIdToken({
         provider: 'apple',
         token: credential.identityToken,
@@ -190,6 +193,7 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       if (mode === 'login') {
+        await unregisterGuestPushToken();
         const { error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,

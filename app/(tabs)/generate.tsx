@@ -453,6 +453,7 @@ export default function GenerateScreen() {
     }
 
     if (!user) {
+      track({ name: 'login_prompted', props: { from: 'filtered' } });
       router.push('/login' as any);
       return;
     }
@@ -549,11 +550,6 @@ export default function GenerateScreen() {
 
   const handleSaveAllHistory = async () => {
     softHaptic();
-    if (!user) {
-      setHistoryModal(false);
-      router.push('/login' as any);
-      return;
-    }
     setSavingAll(true);
     try {
       const savedCount = await persistSavedCoupons(

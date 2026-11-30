@@ -134,6 +134,7 @@ export default function ProScreen() {
     if (!plan || busy) return;
     softHaptic();
     if (!user) {
+      track({ name: 'login_prompted', props: { from: 'pro' } });
       router.push('/login' as never);
       return;
     }
