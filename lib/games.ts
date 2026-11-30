@@ -1,5 +1,4 @@
 // lib/games.ts
-import { getLocales } from 'expo-localization';
 
 export type GameId = 'cilgin' | 'superloto' | 'sanstopu' | 'onnumara';
 
@@ -186,12 +185,11 @@ export function getGamesByCountry(country: 'TR' | 'US'): Game[] {
   return GAMES.filter((g) => g.country === country);
 }
 
-// Cihazın yerel ayarlarından ülkeyi otomatik tespit et
+// Uygulamada yalnızca Türkiye oyunları var. Ülke eskiden telefon dilinden
+// seçiliyordu; dili Türkçe olmayan telefonlarda 'US' dönüp hiç oyun
+// gösterilmiyordu. Başka ülke oyunları eklenene kadar her zaman TR.
 export function getDefaultCountry(): 'TR' | 'US' {
-  const locales = getLocales();
-  const languageTag = locales[0]?.languageTag ?? 'en-US';
-  if (languageTag.startsWith('tr') || languageTag.startsWith('TR')) return 'TR';
-  return 'US';
+  return 'TR';
 }
 
 // Ülkeye göre gün isimlerini çevir

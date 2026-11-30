@@ -10,6 +10,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
+import { getLocales } from 'expo-localization';
 import { AppState, Platform, type AppStateStatus } from 'react-native';
 
 import { STORAGE_KEYS } from '../constants/storage-keys';
@@ -19,7 +20,7 @@ type GameId = string;
 
 /** Bütün olaylar ve izin verilen özellikleri. Kişisel veri koyma. */
 export type AnalyticsEvent =
-  | { name: 'session_start' }
+  | { name: 'session_start'; props: { lang: string } }
   | { name: 'onboarding_completed' }
   | { name: 'coupon_generated'; props: { game: GameId; source: 'generate' | 'lota'; filtered: boolean } }
   | { name: 'coupon_saved'; props: { game: GameId } }
@@ -69,6 +70,8 @@ let installId: string | null = null;
 let queue: QueuedEvent[] = [];
 let ready: Promise<void> | null = null;
 let flushing = false;
+/** Saklanan kuyruk okunmadan yazılırsa load() aynı olayları iki kez ekler. */
+let loaded = false;
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 let backgroundedAt: number | null = null;
 
@@ -86,10 +89,14 @@ async function load(): Promise<void> {
   } catch {
     // Saklama alanı okunamazsa yalnızca bellekte çalışılır.
     installId = installId ?? randomUuid();
+  } finally {
+    loaded = true;
+    persist();
   }
 }
 
 function persist() {
+  if (!loaded) return;
   AsyncStorage.setItem(STORAGE_KEYS.ANALYTICS_QUEUE, JSON.stringify(queue)).catch(() => {});
 }
 
@@ -153,10 +160,19 @@ export async function flush(): Promise<void> {
   }
 }
 
+/** Telefon dili etiketi (ör. "tr-TR", "en-TR"); kişisel veri değil. */
+function deviceLanguage(): string {
+  try {
+    return getLocales()[0]?.languageTag ?? 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
 function onAppStateChange(state: AppStateStatus) {
   if (state === 'active') {
     if (backgroundedAt !== null && Date.now() - backgroundedAt > SESSION_GAP_MS) {
-      track({ name: 'session_start' });
+      track({ name: 'session_start', props: { lang: deviceLanguage() } });
     }
     backgroundedAt = null;
   } else if (state === 'background') {
@@ -175,7 +191,7 @@ export function initAnalytics(): () => void {
   if (initialized) return () => {};
   initialized = true;
   ready = load();
-  track({ name: 'session_start' });
+  track({ name: 'session_start', props: { lang: deviceLanguage() } });
   AppState.addEventListener('change', onAppStateChange);
   // Dinleyici uygulama ömrü boyunca kalır; kök bileşen yeniden bağlansa da kaldırılmaz.
   return () => {};
