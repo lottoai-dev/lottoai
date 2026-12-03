@@ -29,6 +29,14 @@ kontrol edilir; biten madde silinir ya da işaretlenir.
 - [ ] App Review notları: yeni sürümün değişiklikleriyle güncelle (1.2.1 notu şablon olarak kullanılabilir).
 - [ ] Mağaza görselleri gerekiyorsa: `store-screenshots/design/render.py` (bkz. 1.2.1 süreci).
 
+## iOS SDK (Apple uyarısı ITMS-90725, 1.2.3 build 12'de geldi) — son tarih Nisan 2027
+
+- [ ] Nisan 2027'den itibaren App Store'a yalnızca iOS 27 SDK (Xcode 27) ile derlenmiş build
+      yüklenebilir. Şu an EAS, Expo SDK 54'ün varsayılan imajıyla (Xcode 26, iOS 26 SDK) derliyor;
+      `eas.json`'da `image` belirtilmemiş. Çözüm: Expo SDK'yı Xcode 27'yi varsayılan kullanan
+      sürüme yükselt ya da `build.*.ios.image` ile Xcode 27 imajı seç; ardından iOS ve Android'i
+      tam test et. Bu uyarı 1.2.3 incelemesini etkilemez.
+
 ## Android manifest (Play uyarısı, 1.2.2 gönderiminde görüldü)
 
 - [ ] `android.hardware.screen.portrait` ve `android.hardware.wifi` manifest'te zorunlu

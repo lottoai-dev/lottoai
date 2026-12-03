@@ -14,6 +14,7 @@ Sürüm `app.json` → `1.2.3`. İçerik:
 > notu 1. madde, build 12, Manual release) ve incelemeye gönderildi (WAITING_FOR_REVIEW).
 > Android 16 sürüm notuyla Play Console'dan elle incelemeye gönderildi (3 Ara 2026; hizmet
 > hesabının yayın izni yok). Yönetilen yayınlama açık: onaydan sonra "Değişiklikleri yayınla".
+> Android 1.2.3 (16) onaylandı ve yayınlandı (3 Ara 2026). iOS incelemede.
 
 ## 1. Sunucu (build'den önce)
 
