@@ -3,6 +3,17 @@
 1.2.1 iki mağazada yayında (Kasım 2026). Sonraki sürüm hazırlanırken bu liste
 kontrol edilir; biten madde silinir ya da işaretlenir.
 
+## 1.2.3 içeriği (30 Kas 2026, commit'lendi, yayınlanmadı)
+
+- Telefon dili Türkçe değilse oyun görünmüyordu → ülke her zaman TR (`3449d6b`).
+- Ölçüm olaylarının ~%12'si çift yazılıyordu → düzeltildi; `session_start` telefon dilini taşır.
+- Misafir kolon kaydı + Kolonlarım; ilk kayıtta Supabase anonim oturumu → sonuç bildirimi
+  (`6e58ff0`). Lota/filtre/geçmiş/Pro hesap ister; `lota-generate` (v26) anonimi reddeder.
+  Supabase'de "Allow anonymous sign-ins" açık.
+- [ ] Gizlilik: misafir bildirim kaydı anonim bir hesap kimliğine bağlı. App Store App Privacy,
+      Play Veri güvenliği ve getlottoai.app/legal metnini buna göre kontrol et.
+- [ ] Eski anonim hesaplar birikir; gerekirse ileride temizlik işi (ör. 90 gün kolon kaydı yoksa).
+
 ## Gönderim öncesi zorunlu (App Store Connect)
 
 - [ ] **Yaş derecelendirmesi** (App Information → Age Ratings). Yalnızca

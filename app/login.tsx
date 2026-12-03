@@ -264,8 +264,8 @@ export default function LoginScreen() {
   };
 
   const subtitles: Record<Mode, string> = {
-    login: 'Kolonlarını kaydet ve Lota AI\'ı kullan',
-    register: 'Ücretsiz hesap oluştur; kolon kaydet, AI kullan',
+    login: 'Lota AI, filtreli kolon ve geçmiş performansı kullan',
+    register: 'Ücretsiz hesapla Lota AI ve filtreli kolon açılır',
     forgot: 'E-postanı gir, sıfırlama bağlantısı gönderelim',
   };
 
