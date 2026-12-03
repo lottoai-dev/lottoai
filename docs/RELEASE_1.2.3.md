@@ -12,8 +12,8 @@ Sürüm `app.json` → `1.2.3`. İçerik:
 > **Durum (3 Ara 2026):** Build'ler `c18ddc6`'dan: iOS 1.2.3 (12), Android 1.2.3 (16). Migration
 > uygulandı, gizlilik politikası yayında. iOS 1.2.3 API ile hazırlandı (What's New, App Review
 > notu 1. madde, build 12, Manual release) ve incelemeye gönderildi (WAITING_FOR_REVIEW).
-> Android 16 Play üretim kanalında taslak; sürüm notu ve incelemeye gönderme Play Console'da
-> elle (hizmet hesabının yayın izni yok).
+> Android 16 sürüm notuyla Play Console'dan elle incelemeye gönderildi (3 Ara 2026; hizmet
+> hesabının yayın izni yok). Yönetilen yayınlama açık: onaydan sonra "Değişiklikleri yayınla".
 
 ## 1. Sunucu (build'den önce)
 
