@@ -9,13 +9,19 @@ Sürüm `app.json` → `1.2.3`. İçerik:
   Pro hesap ister; `lota-generate` (v26) anonimi sunucuda reddeder.
 - Kolonlarım'da kapatılabilir "Ücretsiz hesap oluştur" kartı.
 
+> **Durum (3 Ara 2026):** Build'ler `c18ddc6`'dan: iOS 1.2.3 (12), Android 1.2.3 (16). Migration
+> uygulandı, gizlilik politikası yayında. iOS 1.2.3 API ile hazırlandı (What's New, App Review
+> notu 1. madde, build 12, Manual release) ve incelemeye gönderildi (WAITING_FOR_REVIEW).
+> Android 16 Play üretim kanalında taslak; sürüm notu ve incelemeye gönderme Play Console'da
+> elle (hizmet hesabının yayın izni yok).
+
 ## 1. Sunucu (build'den önce)
 
 - [x] Supabase → Authentication → Allow anonymous sign-ins açık (30 Kas 2026).
 - [x] `lota-generate` v26 yayında (30 Kas 2026).
-- [ ] Migration `20261203120000_purge_stale_guests.sql`: 180 gün açılmayan misafir hesaplarını
+- [x] Migration `20261203120000_purge_stale_guests.sql`: 180 gün açılmayan misafir hesaplarını
       günlük temizlik işinde siler.
-- [ ] Gizlilik politikası (getlottoai.app/legal): misafir kaydı, 180 gün silme, koşullar Madde 4.
+- [x] Gizlilik politikası (getlottoai.app/legal): misafir kaydı, 180 gün silme, koşullar Madde 4.
 
 ## 2. Mağaza beyanları
 

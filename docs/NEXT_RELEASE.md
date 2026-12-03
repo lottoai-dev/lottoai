@@ -40,6 +40,13 @@ kontrol edilir; biten madde silinir ya da işaretlenir.
 
 ## Uygulama iyileştirmeleri (önerilen)
 
+- [ ] **Ekran boyutu taraması (1.2.3 yayınından sonra):** emülatörde `wm size`/`wm density` ile
+      dikey boyutlar: küçük Android 360×640 dp, iPhone SE 375×667, iPhone 15 393×852,
+      Pro Max 430×932, Pixel 7 411×914, Android tablet 800×1280. Ana sayfa, Kolon Üret,
+      Lota, Kolonlarım (misafir kartı dahil), Sonuçlar sekmeleri, Pro, giriş, alt sayfalar;
+      taşan yazı, ekran dışına çıkan düğme, kesilen top dizileri. Ayrıca büyük yazı tipi
+      ayarı. Sorunlar önce listelenir, birlikte önceliklendirilir.
+
 - [ ] Kolonlarım'a oyun filtresi (Tümü · Çılgın · Süper · Şans · On Numara) ve "Kazananlar" filtresi
 - [ ] Ana sayfada "bu çekilişte N kolonun var" bilgisi
 - [ ] Sayı analizinde dönem seçimi (Son 10 / 50 / 100 / Tümü)
